@@ -20,10 +20,11 @@ function g=build_rf_solenoid_path(z,spec,varargin)
 %'feed_gap_mm' (6, arc between the strip and the litz start at the feed),
 %'pocket_halfwidth_mm' (1.8, half width of the capacitor pocket across the wire),
 %'pocket_halflength_mm' (4.0, half length along the wire), 'strip_width_mm' (6),
-%'return_type' ('strip': foil under the seam; 'bore': litz on the inside wall of
-%the former, reached through holes past the end turns), 'return_radius' (m, centre
-%of the bore return, default 0.060), 'seam_deg' (0: angle of the seam and the
-%return; the whole coil is rotated about z by this).
+%'return_type' ('strip': foil under the seam; 'under': the same wire in a slot
+%directly under the turns along the seam, enamel touching; 'bore': the same wire
+%on the inside wall of the former), 'return_radius' (m, centre of a 'bore' return,
+%default 0.060), 'seam_deg' (0: angle of the seam and the return; the whole coil
+%is rotated about z by this).
 
 p=inputParser;
 addParameter(p,'jog_deg',30); addParameter(p,'lead_mm',4);
@@ -65,13 +66,15 @@ th=th(:)'; zz=zz(:)'; part=part(:)';
 %remove repeated points
 keep=[true hypot(diff(th)*a,diff(zz))>1e-9];
 th=th(keep); zz=zz(keep); part=part(keep);
-litz=[a*cos(th);a*sin(th);zz];
+wire=[a*cos(th);a*sin(th);zz];
 
 %return strip: flat copper under the groove floor. From the end of the litz
 %(theta t_end, z zb) a tab runs at zb to theta 0, the strip runs up theta 0 to
 %zt, and a tab at zt runs to theta t_start-delta, next to the litz start (feed).
-r_strip=spec.former_od/2-spec.litz_od-0.0001;
+r_strip=spec.former_od/2-spec.wire_od-0.0001;
+wire_ret=any(strcmp(o.return_type,{'bore','under'}));
 if strcmp(o.return_type,'bore'), r_strip=o.return_radius; end
+if strcmp(o.return_type,'under'), r_strip=a-spec.wire_od-0.00005; end   %enamel touching the turns over it
 t_tab_top=t_start-delta;
 nz=max(2,ceil((zt-zb)/0.002)+1);
 tb=linspace(t_end-2*pi,0,max(2,ceil((2*pi-t_end)*a/0.002)+1));
@@ -79,7 +82,7 @@ tt=linspace(0,t_tab_top,max(2,ceil(t_tab_top*a/0.002)+1));
 st=[tb zeros(1,nz) tt]; sz=[zb*ones(size(tb)) linspace(zb,zt,nz) zt*ones(size(tt))];
 keep=[true hypot(diff(st)*r_strip,diff(sz))>1e-9]; st=st(keep); sz=sz(keep);
 g.strip_centre=[r_strip*cos(st);r_strip*sin(st);sz];
-if strcmp(o.return_type,'bore')
+if wire_ret
 %radial pieces through the wall at both ends, litz as one filament
 g.strip_centre=[[a*cos(st(1));a*sin(st(1));sz(1)] g.strip_centre [a*cos(st(end));a*sin(st(end));sz(end)]];
 end
@@ -93,18 +96,19 @@ phi=st+~axial.*0+axial.*off(i)/r_strip;
 zf=sz+(~axial).*off(i).*sign(sz);
 g.strip_filaments{i}=[r_strip*cos(phi);r_strip*sin(phi);zf];
 end
-if strcmp(o.return_type,'bore'), g.strip_filaments={g.strip_centre}; end
+if wire_ret, g.strip_filaments={g.strip_centre}; end
+g.return_radius=r_strip;
 g.return_type=o.return_type;
 
-g.litz=litz; g.theta=th; g.z=zz; g.part=part; g.z_rings=z;
-g.litz_length=sum(vecnorm(diff(litz,1,2)));
+g.wire=wire; g.theta=th; g.z=zz; g.part=part; g.z_rings=z;
+g.wire_length=sum(vecnorm(diff(wire,1,2)));
 g.strip_length=sum(vecnorm(diff(g.strip_centre,1,2)));
 g.z_top=zt; g.z_bottom=zb; g.feed_theta=[t_tab_top t_start]; g.strip_theta_end=t_end;
 g.options=o;
 
 %capacitor breaks
-s=[0 cumsum(vecnorm(diff(litz,1,2)))];
-loop_len=g.litz_length+g.strip_length;
+s=[0 cumsum(vecnorm(diff(wire,1,2)))];
+loop_len=g.wire_length+g.strip_length;
 nb=spec.num_breaks;
 g.break_s=zeros(1,nb); g.break_xyz=zeros(3,nb); g.break_theta=zeros(1,nb);
 g.break_z=zeros(1,nb); g.break_ok=true(1,nb);
@@ -113,7 +117,7 @@ tf=t_start-delta/2;
 g.break_s(1)=0; g.break_theta(1)=tf; g.break_z(1)=zt;
 g.break_xyz(:,1)=[a*cos(tf);a*sin(tf);zt];
 %room needed around a pocket: neighbouring ring centres at least this far in z
-need_z=o.pocket_halfwidth_mm*1e-3+(spec.pitch_min-spec.litz_od)+spec.litz_od/2;
+need_z=o.pocket_halfwidth_mm*1e-3+(spec.pitch_min-spec.wire_od)+spec.wire_od/2;
 ring_gap=@(zr) min(abs(z(abs(z-zr)>1e-9)-zr));
 cand=find(part==1);
 ok=false(size(cand));
@@ -128,17 +132,17 @@ target=(b-1)/nb*loop_len;                      %arc length from the feed along t
 [~,i]=min(abs(s(cand(ok))-target)+1e9*(~ok(ok)));
 okc=cand(ok); j=okc(i);
 g.break_s(b)=s(j); g.break_theta(b)=mod(th(j),2*pi); g.break_z(b)=zz(j);
-g.break_xyz(:,b)=litz(:,j);
+g.break_xyz(:,b)=wire(:,j);
 end
 %chunk lengths (loop: feed -> breaks -> end of litz -> strip -> feed)
-edges=[g.break_s(2:end) g.litz_length];
+edges=[g.break_s(2:end) g.wire_length];
 g.chunk_length=diff([0 edges]); g.chunk_length(end)=g.chunk_length(end)+g.strip_length;
 g.pocket_need_z=need_z;
 
 %rotate the whole coil so the seam and the return sit at seam_deg
 if o.seam_deg~=0
 c=cosd(o.seam_deg); sn=sind(o.seam_deg); Rz=[c -sn 0; sn c 0; 0 0 1];
-g.litz=Rz*g.litz; g.strip_centre=Rz*g.strip_centre; g.break_xyz=Rz*g.break_xyz;
+g.wire=Rz*g.wire; g.strip_centre=Rz*g.strip_centre; g.break_xyz=Rz*g.break_xyz;
 for i=1:numel(g.strip_filaments), g.strip_filaments{i}=Rz*g.strip_filaments{i}; end
 r0=deg2rad(o.seam_deg);
 g.theta=g.theta+r0; g.break_theta=mod(g.break_theta+r0,2*pi);

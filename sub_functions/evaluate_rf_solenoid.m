@@ -4,8 +4,8 @@ function r=evaluate_rf_solenoid(g,spec)
 w=2*pi*spec.f0;
 r.f0=spec.f0;
 
-%--- field at 1 A: litz + strip (5 filaments of 1/5 A) ---
-A=g.litz(:,1:end-1)'; B=g.litz(:,2:end)'; I=ones(size(A,1),1);
+%--- field at 1 A: wire + return (a foil return is 5 filaments of 1/5 A) ---
+A=g.wire(:,1:end-1)'; B=g.wire(:,2:end)'; I=ones(size(A,1),1);
 for i=1:numel(g.strip_filaments)
 f=g.strip_filaments{i};
 %strip runs from bottom to top (current flows up it back to the feed)
@@ -29,28 +29,44 @@ Pv=[gx(:) gy(:) gz(:)]; Pv=Pv(vecnorm(Pv,2,2)<=R,:);
 Bv=biot_savart(A,B,I,Pv); bv=hypot(Bv(:,2),Bv(:,3))/r.B1_centre_T_per_A-1;
 r.vol_within_5=mean(abs(bv)<=0.05); r.vol_within_10=mean(abs(bv)<=0.10);
 
-%--- inductance of the closed loop: litz as a round 2.5 mm conductor, strip as
-%its centreline with the same radius (a small part of the total) ---
-%closed path: litz (top -> bottom), then the strip (bottom -> top), closed through the feed
-loop=[g.litz g.strip_centre];
-r.L_H=wire_inductance(loop,spec.litz_od/2,'closed',true,'segment_length',0.003);
+%--- inductance of the closed loop (wire, then the return, closed through the port) ---
+loop=[g.wire g.strip_centre];
+solid=isfield(spec,'wire_type') && strcmp(spec.wire_type,'solid');
+if solid, rL=spec.wire_bare/2; else, rL=spec.wire_od/2; end
+r.L_H=wire_inductance(loop,rL,'closed',true,'segment_length',0.003);
 
-%--- resistance at f0, 20 C and 40 C ---
-litz_model=struct('type','litz','radius',spec.litz_strand_radius,'num_strands',spec.litz_strands, ...
-    'bundle_radius',spec.litz_od/2*0.9,'lay_factor',spec.litz_lay_factor);
-ac=wire_ac_resistance(g.litz,litz_model,spec.f0,20);
-r.R_litz_dc=ac.R_dc; r.R_litz_ac=ac.R_ac;
+%--- resistance at f0, 20 C: skin and proximity (wire_ac_resistance) ---
 rho=1.724e-8; mu0=4*pi*1e-7;
 delta=sqrt(rho/(pi*spec.f0*mu0));
+foil=strcmp(g.return_type,'strip');
+if solid
+%the return is the same wire: evaluate the whole loop (proximity from all of it)
+ac=wire_ac_resistance(loop,struct('type','solid','radius',spec.wire_bare/2),spec.f0,20);
+frac=g.wire_length/(g.wire_length+g.strip_length);
+r.R_wire_dc=ac.R_dc*frac; r.R_wire_ac=ac.R_ac*frac;
+r.R_strip=ac.R_ac*(1-frac);
+else
+litz_model=struct('type','litz','radius',spec.litz_strand_radius,'num_strands',spec.litz_strands, ...
+    'bundle_radius',spec.wire_od/2*0.9,'lay_factor',spec.litz_lay_factor);
+ac=wire_ac_resistance(g.wire,litz_model,spec.f0,20);
+r.R_wire_dc=ac.R_dc; r.R_wire_ac=ac.R_ac;
+r.R_strip=r.R_wire_ac/g.wire_length*g.strip_length;   %return of the same litz
+end
+if foil
 wst=g.options.strip_width_mm*1e-3;
 r.R_strip=rho*g.strip_length/(2*wst*delta)*1.3;  %both faces, +30 % for edge crowding
-if isfield(g,'return_type') && strcmp(g.return_type,'bore')
-r.R_strip=r.R_litz_ac/g.litz_length*g.strip_length;   %litz return, same loss per metre
 end
-r.R_ac=r.R_litz_ac+r.R_strip;
+r.R_ac=r.R_wire_ac+r.R_strip;
 r.Q_unloaded=w*r.L_H/r.R_ac;
-r.B1_uT_per_sqrtW=r.B1_centre_T_per_A/sqrt(r.R_ac)*1e6;  %peak B1 for 1 W, coil loss only (I peak = sqrt(2 W/R): x sqrt 2)
-r.B1_uT_per_sqrtW=r.B1_uT_per_sqrtW*sqrt(2);
+r.B1_uT_per_sqrtW=r.B1_centre_T_per_A/sqrt(r.R_ac)*1e6*sqrt(2);  %peak B1 for 1 W of coil loss (I peak = sqrt(2 W/R))
+
+%--- with the tuning capacitors: their reactances add up to wL, so they add wL/cap_Q ---
+cap_Q=inf; if isfield(spec,'cap_Q'), cap_Q=spec.cap_Q; end
+r.cap_Q=cap_Q;
+r.R_caps=w*r.L_H/cap_Q;
+r.R_total=r.R_ac+r.R_caps;
+r.Q_with_caps=w*r.L_H/r.R_total;
+r.B1_uT_per_sqrtW_with_caps=r.B1_centre_T_per_A/sqrt(r.R_total)*1e6*sqrt(2);
 
 %--- tuning: num_breaks equal capacitors in series ---
 C_total=1/(w^2*r.L_H);

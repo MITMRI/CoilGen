@@ -1,40 +1,42 @@
 12 cm Halbach RF solenoid, 18 turns. B0 = 72 mT along x, f0 = 3.0656 MHz. Bore = z.
 Magnet frame: x = B0, z = bore, theta from +x toward +y. Lengths in mm.
 
-Former: ID 120, OD 130. Litz 1000 x 48 AWG, 2.50 OD, in a groove on the outside, flush:
-  turn (centre) radius 63.75, groove depth 2.50 (width ~2.6), 2.50 of plastic under the groove
-  min pitch 3.30 (0.8 plastic between grooves); closest wires in the path 3.30
+Former: ID 120, OD 130. Wire: 14 AWG heavy build magnet wire, 1.628 bare, 1.732 max over the enamel,
+  in a groove on the outside, flush: turn (centre) radius 64.13, groove depth 1.73 (width ~1.8), 3.27 of plastic under the groove
+  min pitch 2.53 (0.8 plastic between grooves); closest wires in the path 2.53
 Turns (z of the ring centre, wound from +z to -z, counter-clockwise seen from +z):
-  70.20 66.90 63.60 60.30 57.00 53.70 30.30 16.78 5.05 -5.05 -16.78 -30.30 -53.70 -57.00 -60.30 -63.60 -66.90 -70.20
-  pitches:  3.30 3.30 3.30 3.30 3.30 23.40 13.52 11.73 10.11 11.73 13.52 23.40 3.30 3.30 3.30 3.30 3.30
-  coil length over the litz 142.9; leads to 74.2 / -74.2
-Jogs: each turn steps to the next across the seam at theta = 90, over 30 deg (33.4 of arc), smooth (raised cosine) in z
-  top lead: the litz starts at theta 105.0, z 74.2 and runs axially to the first ring
-  bottom lead: the litz leaves the last ring at theta 75.0 and runs axially to z -74.2
-Return: copper foil 6 wide (2 oz, >= 0.07 thick) insulated with Kapton, 175 long, in a slot whose floor is 2.65 below the OD
-  (0.15 under the groove floor, so the jogs over it stay flush; 2.35 of plastic left inside)
-  bottom tab along z = -74.2 from theta 75.0 (end of the bottom lead) to 90; axial at theta 90 from z -74.2 to 74.2
-  (under the jogs); top tab along z = 74.2 from theta 90 to 99.6 (port)
-Port (to the tune/match board): at the +z end, z 74.2, between the litz start (theta 105.0) and the return (theta 99.6)
-Capacitors in the winding (3, each 2 x 1206 in parallel, stacked, in the groove widened to 1.7 over 8.0 along the wire, ~2.5 deep):
-  C1: theta 322.00 deg, z   57.00
-  C2: theta 168.00 deg, z   -5.05
-  C3: theta  16.00 deg, z  -57.00
-  chunk lengths (port -> C1 -> C2 -> return -> port):  1.848 1.847 1.848 1.848 m
+  69.02 66.49 63.96 61.43 58.89 56.36 30.36 17.02 5.09 -5.09 -17.02 -30.36 -56.36 -58.89 -61.43 -63.96 -66.49 -69.02
+  pitches:  2.53 2.53 2.53 2.53 2.53 26.00 13.34 11.93 10.19 11.93 13.34 26.00 2.53 2.53 2.53 2.53 2.53
+  coil length over the wire 139.8; leads to 73.0 / -73.0
+Jogs: each turn steps to the next across the seam at theta = 90, over 30 deg (33.6 of arc), smooth (raised cosine) in z
+  top lead: the wire starts at theta 105.0, z 73.0 and runs axially to the first ring
+  bottom lead: the wire leaves the last ring at theta 75.0 and runs axially to z -73.0
+Return: the same wire, 176 long, in a slot directly under the turns: centre at r 62.35 (2.65 below the OD),
+  slot floor 3.51 below the OD, 1.49 of plastic left inside. Laid in before winding; the jogs cross over it,
+  enamel touching (17 crossings).
+  at the bottom the wire dives from the lead (theta 75.0, z -73.0) into the slot, runs along z = -73.0 to theta 90,
+  axially at theta 90 from z -73.0 to 73.0 under the jogs, along z = 73.0 to theta 99.6, and comes up to the port
+Port (to the tune/match board): at the +z end, z 73.0, between the wire start (theta 105.0) and the return (theta 99.6)
+Capacitors in the winding (3, each 2 x 1206 in parallel, stacked; pocket in the groove 1.7 wide x 8.0 along the wire, ~2.2 deep):
+  C1: theta 322.00 deg, z   58.89
+  C2: theta 168.00 deg, z   -5.09
+  C3: theta  15.00 deg, z  -58.89
+  chunk lengths (port -> C1 -> ... -> return -> port):  1.859 1.860 1.859 1.860 m
 
-Electrical (unloaded, 20 C, at f0):
-  L 26.46 uH, R 0.349 ohm (litz dc 0.164, litz ac 0.340, return 0.009), Q 1462
-  litz length 7.22 m coil + 0.18 m return
-  B1 (perpendicular to B0) at the centre 95.8 uT per A; 229 uT per sqrt(W) of coil loss
-  tuning: 102 pF in series around the loop in total, split in 4 equal shares of 407 pF:
-    C1..C3 in the winding = 407 pF each (2 x 204 pF 1206), the remaining share is the port network (tune + match ~ 407 pF)
-    127.4 V peak across each per A peak; with 2 caps in parallel each carries half the current
+Electrical (20 C, at f0):
+  L 28.44 uH; coil R 0.910 ohm (wire dc 0.060, wire ac 0.888, return 0.022), coil-only Q 602
+  with capacitors of Q 2000: + 0.274 ohm -> R 1.184 ohm, Q 463 (sample, gradient coils and magnet not included)
+  wire length 7.26 m coil + 0.18 m return
+  B1 (perpendicular to B0) at the centre 94.7 uT per A; 140 uT per sqrt(W) coil only, 123 with the capacitor loss
+  tuning: 95 pF in series around the loop in total, split in 4 equal shares of 379 pF:
+    C1..C3 in the winding = 379 pF each (2 x 190 pF 1206), the remaining share is the port network (tune + match ~ 379 pF)
+    137.0 V peak across each per A peak; with 2 caps in parallel each carries half the current
 
-B1 of the real path (coil + return): 96.7 % of the 120 mm sphere volume within +-5 % of the centre, 99.8 % within +-10 %
+B1 of the real path (coil + return): 96.9 % of the 120 mm sphere volume within +-5 % of the centre, 99.8 % within +-10 %
 Uniformity over a sphere:
   diameter    spread(max-min)/(max+min)   min..max vs centre
-     80          0.68 %                   -0.68 ..  +0.68 %
-    100          2.31 %                   -2.44 ..  +2.18 %
-    110          4.08 %                   -4.28 ..  +3.87 %
-    116          7.01 %                   -5.74 ..  +8.47 %
-    120         13.06 %                   -7.67 .. +20.08 %
+     80          0.75 %                   -0.76 ..  +0.74 %
+    100          2.30 %                   -2.39 ..  +2.21 %
+    110          3.97 %                   -4.13 ..  +3.79 %
+    116          6.80 %                   -5.76 ..  +7.99 %
+    120         13.84 %                   -7.26 .. +22.54 %
