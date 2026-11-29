@@ -17,20 +17,19 @@ Return: the same wire, 176 long, in a slot directly under the turns: centre at r
   at the bottom the wire dives from the lead (theta 75.0, z -73.0) into the slot, runs along z = -73.0 to theta 90,
   axially at theta 90 from z -73.0 to 73.0 under the jogs, along z = 73.0 to theta 99.6, and comes up to the port
 Port (to the tune/match board): at the +z end, z 73.0, between the wire start (theta 105.0) and the return (theta 99.6)
-Capacitors in the winding (3, each 2 x 1206 in parallel, stacked; pocket in the groove 1.7 wide x 8.0 along the wire, ~2.2 deep):
-  C1: theta 322.00 deg, z   58.89
-  C2: theta 168.00 deg, z   -5.09
-  C3: theta  15.00 deg, z  -58.89
-  chunk lengths (port -> C1 -> ... -> return -> port):  1.859 1.860 1.859 1.860 m
+Capacitors in the winding (2, each 2 x 1206 in parallel, side by side; pocket 3.6 wide x 8.0 along the wire, ~2.2 deep):
+  C1: theta 147.00 deg, z   30.36
+  C2: theta  68.00 deg, z  -30.36
+  chunk lengths (port -> C1 -> ... -> return -> port):  2.480 2.342 2.617 m
 
 Electrical (20 C, at f0):
   L 28.44 uH; coil R 0.910 ohm (wire dc 0.060, wire ac 0.888, return 0.022), coil-only Q 602
   with capacitors of Q 2000: + 0.274 ohm -> R 1.184 ohm, Q 463 (sample, gradient coils and magnet not included)
   wire length 7.26 m coil + 0.18 m return
   B1 (perpendicular to B0) at the centre 94.7 uT per A; 140 uT per sqrt(W) coil only, 123 with the capacitor loss
-  tuning: 95 pF in series around the loop in total, split in 4 equal shares of 379 pF:
-    C1..C3 in the winding = 379 pF each (2 x 190 pF 1206), the remaining share is the port network (tune + match ~ 379 pF)
-    137.0 V peak across each per A peak; with 2 caps in parallel each carries half the current
+  tuning: 95 pF in series around the loop in total, split in 3 equal shares of 284 pF:
+    C1..C2 in the winding = 284 pF each (2 x 142 pF 1206), the remaining share is the port network (tune + match ~ 284 pF)
+    182.6 V peak across each per A peak; with 2 caps in parallel each carries half the current
 
 B1 of the real path (coil + return): 96.9 % of the 120 mm sphere volume within +-5 % of the centre, 99.8 % within +-10 %
 Uniformity over a sphere:

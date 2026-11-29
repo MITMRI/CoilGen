@@ -24,7 +24,7 @@ inside the bore, and the edge of the sphere at the coil's midplane is only 4.1 m
 | R at f0 | coil 0.91 Ω (DC 0.06 Ω); + 0.27 Ω for capacitors of Q 2000 → **1.18 Ω** |
 | Q | 600 for the coil alone, **≈ 460 with the capacitors**; sample, gradient coils and magnet not included |
 | B1 | 94.7 µT per A at the centre (perpendicular to B0); 140 µT per √W for the coil alone, **123 µT per √W with the capacitors** |
-| Tuning | 95 pF around the loop, in **4 equal shares of 379 pF**: **C1, C2, C3 in the winding (2 × ~190 pF 1206 C0G in parallel, stacked)**, and the port's tune/match network; 137 V peak per A peak across each |
+| Tuning | 95 pF around the loop, in **3 equal shares of 284 pF**: **C1, C2 in the winding (2 × ~142 pF 1206 C0G side by side, in parallel)**, and the port's tune/match network; 183 V peak per A peak across each |
 
 B1 (the field perpendicular to B0) of the real wire path, including the jogs and the return:
 
@@ -98,24 +98,33 @@ See `figures/unrolled.png` (the former unrolled at true scale, centred on the se
    cancels the jogs' axial current.
 3. **Port** at the +z end, z 73.0, between the wire start (theta 105°) and the return coming up (theta 99.6°),
    6 mm apart. The tune/match board connects here.
-4. **Capacitors in the winding** (`caps.csv`). **C1** is at theta 322°, z +58.9; **C2** at theta 168°, z −5.1;
-   **C3** at theta 15°, z −58.9. They split the loop into 4 chunks of 1.86 m each (port→C1→C2→C3→port), equal to
-   within 0.1 %. Each is two 1206 **stacked** (one soldered on top of the other, 1.6 wide, about 1.7–1.9 high
-   for 0.8–0.95 mm thick parts). They sit in a pocket in the groove, ~1.7 wide × 8 long along the wire and
-   ~2.2 deep, which leaves 2.8 of plastic. C1 and C3 are in the end clusters at the 2.53 pitch, so the pocket leaves
-   only the 0.8 wall to the next groove. The wire ends are soldered onto the stack's end terminals.
+4. **Capacitors in the winding** (`caps.csv`): just two, both on middle turns where there is plenty of room.
+   **C1** is at theta 147°, z +30.4; **C2** at theta 68°, z −30.4. These are the outermost of the widely spaced middle
+   turns, 13–26 from their neighbours. Each is two 1206 **side by side** in a pocket in the groove, 3.6 wide (across
+   the wire) × 8 long (along it) and ~2.2 deep, which leaves 2.8 of plastic. The two caps sit parallel to the wire,
+   one beside the other, and the wire ends are soldered across both end terminals. The pocket's edge is more than
+   10 from the next groove.
+   The loop splits into 3 chunks (port→C1 2.48 m, C1→C2 2.34 m, C2→port 2.62 m incl. the return), equal to ±6 %.
+   Exact thirds would put the caps inside the tight end clusters; the middle turns closest to them were used instead.
 
 ## Capacitors and voltages
 
-The loop needs 95 pF in series in total. It is split in 4 equal shares so every point sees the same voltage:
-C1, C2, C3 and the port network (tune + match, about 379 pF equivalent). 379 pF is the value for an unloaded coil in
-free space. Use for example **2 × 190 pF** (or 200 + 180) C0G/NP0 1206 per cap, put the trimming on the match board,
-and tune on the bench. The gradient coils 1 mm outside the former (there is no RF shield) will lower L and shift the
-tuning.
+The loop needs 95 pF in series in total. It is split in 3 equal shares so the three points see about the same
+voltage: C1, C2 and the port network (tune + match, about 284 pF equivalent). 284 pF is the value for an unloaded
+coil in free space. Use for example **2 × 140 pF** (or 150 + 130) C0G/NP0 1206 per cap, put the trimming on the match
+board, and tune on the bench. The gradient coils 1 mm outside the former (there is no RF shield) will lower L and
+shift the tuning.
 
-Voltage across each cap: 137 V peak per A peak. The two caps in a stack share the current, half each.
-A 100 µs hard 90° pulse needs 58.7 µT rotating, 117 µT linear, so 1.24 A peak, about **170 V per cap** and
-0.9 W of loss in the coil and caps. A 50 µs pulse needs about 340 V. Use caps rated **≥ 500 V**, or 1 kV for margin.
+Voltage across each cap: 183 V peak per A peak. The two caps side by side share the current, half each.
+A 100 µs hard 90° pulse needs 58.7 µT rotating, 117 µT linear, so 1.24 A peak, about **230 V per cap** and
+0.9 W of loss in the coil and caps. A 50 µs pulse needs about 450 V. Use caps rated **1 kV**.
+
+**2 caps instead of 3:** easier to build (no caps in the tight end clusters, nothing stacked), one fewer pair of solder
+joints, and the same total cap loss (the caps' reactances always add up to ωL). The cost is about a third more
+voltage per cap and along the winding. That adds roughly 1 % to the loss through the PETG and enamel (the
+turn-to-turn fields, the largest part, don't depend on the caps). It also couples a little more electric field into the
+sample and the gradient coils, so the tuning shifts a bit more with the load. Setting `num_breaks = 4` and
+`caps_stacked = true` in `rf_12cm_spec.m` gives the 3-cap version (C1 and C3 stacked in the end clusters, 137 V per A).
 
 ## How B1 is computed
 
@@ -139,13 +148,13 @@ Sample loss, coupling to the gradient coils and magnet, and solder joints. All o
 |---|---|
 | `wire_path.csv` | Wire centreline, one row per point from the port around the coil (`part`: lead / ring / jog), then the return (`return`), with depth below the OD |
 | `turns.csv` | Ring z positions |
-| `caps.csv` | Positions and values of C1–C3 |
+| `caps.csv` | Positions and values of C1 and C2 |
 | `design_summary.txt` | Everything above, as numbers |
 | `figures/unrolled.png`, `figures/B1_maps.png` | Unrolled former; B1 deviation maps in the x-z and y-z planes |
 | `sweep.txt`, `candidates.txt` | Turn-count/length sweep (ring model), real-path candidates |
 | `rf_solenoid_N18.mat` | Full result: path, return, caps, field, L, R |
 
 Code: `Examples/rf_solenoid_sweep.m`, `rf_solenoid_candidates.m`, `export_rf_solenoid.m`. Sub-functions:
-`rf_12cm_spec.m` (all inputs: wire, cap Q, return type), `optimize_solenoid_turns.m` (fmincon minimax over the
+`rf_12cm_spec.m` (all inputs: wire, cap count and stacking, cap Q, return type), `optimize_solenoid_turns.m` (fmincon minimax over the
 sphere, exact ring fields from `loop_field_rz.m`), `build_rf_solenoid_path.m`, `evaluate_rf_solenoid.m`.
 The litz version (1000 × 48 AWG, foil return) is in commit e2b7881.
