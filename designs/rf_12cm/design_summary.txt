@@ -17,7 +17,8 @@ Return: the same wire, 176 long, in a slot directly under the turns: centre at r
   at the bottom the wire dives from the lead (theta 75.0, z -73.0) into the slot, runs along z = -73.0 to theta 90,
   axially at theta 90 from z -73.0 to 73.0 under the jogs, along z = 73.0 to theta 99.6, and comes up to the port
 Port (to the tune/match board): at the +z end, z 73.0, between the wire start (theta 105.0) and the return (theta 99.6)
-Capacitors in the winding (2, each 2 x 1206 in parallel, side by side; pocket 3.6 wide x 8.0 along the wire, ~2.2 deep):
+Capacitors in the winding (2, each 2 x 1206 in parallel, side by side, in line with the wire: they sit on the groove floor
+  between the two cut wire ends, which butt onto the end terminals; pocket 4.0 wide x 8.0 along the wire, 1.78 deep = the groove floor):
   C1: theta 147.00 deg, z   30.36
   C2: theta  68.00 deg, z  -30.36
   chunk lengths (port -> C1 -> ... -> return -> port):  2.480 2.342 2.617 m

@@ -1,4 +1,4 @@
-%Export the chosen 12 cm RF solenoid to designs/rf_12cm for CAD: litz
+%Export the chosen 12 cm RF solenoid to designs/rf_12cm for CAD: wire
 %centreline (CSV), turn positions, return and the winding capacitors, a
 %summary and figures. Run rf_solenoid_sweep.m first. Set N before running
 %to export another turn count (default 12). See designs/rf_12cm/README.md.
@@ -19,8 +19,8 @@ z=S.designs{i}.z;
 %return (spec.return_type): the same wire in a slot directly under the turns along
 %the seam (the 120 mm sphere touches the inner wall, so nothing can go in the bore);
 %seam and return at theta = 90 deg, where the return's near field is mostly along B0.
-%Caps stacked (2 x 1206, 1.6 wide) so they fit in the groove even at the minimum pitch.
-if spec.caps_stacked, pocket_hw=0.85; else, pocket_hw=1.8; end
+%Caps: 2 x 1206 side by side (stacked if spec.caps_stacked), in line with the wire.
+if spec.caps_stacked, pocket_hw=0.85; else, pocket_hw=2.0; end
 ret_opts={'return_type',spec.return_type,'seam_deg',90,'pocket_halfwidth_mm',pocket_hw};
 %widen the jogs until neighbouring wires keep the minimum pitch everywhere
 for jog_deg=30:5:90
@@ -97,8 +97,9 @@ end
 fprintf(fid,'Port (to the tune/match board): at the +z end, z %.1f, between the wire start (theta %.1f) and the return (theta %.1f)\n', ...
     g.z_top*1e3,d360(g.feed_theta(2)),d360(g.feed_theta(1)));
 if spec.caps_stacked, how='stacked'; else, how='side by side'; end
-fprintf(fid,'Capacitors in the winding (%d, each 2 x 1206 in parallel, %s; pocket %.1f wide x %.1f along the wire, ~2.2 deep):\n', ...
-    nc,how,2*g.options.pocket_halfwidth_mm,2*g.options.pocket_halflength_mm);
+fprintf(fid,['Capacitors in the winding (%d, each 2 x 1206 in parallel, %s, in line with the wire: they sit on the groove floor\n' ...
+    '  between the two cut wire ends, which butt onto the end terminals; pocket %.1f wide x %.1f along the wire, %.2f deep = the groove floor):\n'], ...
+    nc,how,2*g.options.pocket_halfwidth_mm,2*g.options.pocket_halflength_mm,spec.wire_od*1e3+0.05);
 for k=1:nc
 fprintf(fid,'  C%d: theta %6.2f deg, z %7.2f\n',k,d360(g.break_theta(ic(k))),g.break_z(ic(k))*1e3);
 end

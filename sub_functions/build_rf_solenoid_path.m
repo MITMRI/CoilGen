@@ -18,7 +18,7 @@ function g=build_rf_solenoid_path(z,spec,varargin)
 %
 %Options: 'jog_deg' (30), 'lead_mm' (4, axial lead past the end rings),
 %'feed_gap_mm' (6, arc between the strip and the litz start at the feed),
-%'pocket_halfwidth_mm' (1.8, half width of the capacitor pocket across the wire),
+%'pocket_halfwidth_mm' (1.8 default; 2.0 for side-by-side caps, half width of the capacitor pocket across the wire),
 %'pocket_halflength_mm' (4.0, half length along the wire), 'strip_width_mm' (6),
 %'return_type' ('strip': foil under the seam; 'under': the same wire in a slot
 %directly under the turns along the seam, enamel touching; 'bore': the same wire

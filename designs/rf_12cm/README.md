@@ -100,10 +100,11 @@ See `figures/unrolled.png` (the former unrolled at true scale, centred on the se
    6 mm apart. The tune/match board connects here.
 4. **Capacitors in the winding** (`caps.csv`): just two, both on middle turns where there is plenty of room.
    **C1** is at theta 147°, z +30.4; **C2** at theta 68°, z −30.4. These are the outermost of the widely spaced middle
-   turns, 13–26 from their neighbours. Each is two 1206 **side by side** in a pocket in the groove, 3.6 wide (across
-   the wire) × 8 long (along it) and ~2.2 deep, which leaves 2.8 of plastic. The two caps sit parallel to the wire,
-   one beside the other, and the wire ends are soldered across both end terminals. The pocket's edge is more than
-   10 from the next groove.
+   turns, 13–26 from their neighbours. Each is two 1206 **side by side**, **in line with the wire**: the wire is cut,
+   and the caps sit between its two ends, at the wire's own height. The pocket is 4.0 wide (across the wire) × 8 long
+   (along it) and as deep as the groove (1.78), so the caps sit on the same floor as the wire, which leaves 3.2 of
+   plastic. The two caps lie parallel to the wire, one beside the other, and each cut wire end runs up to the end
+   terminals and is butt-soldered across both of them. The pocket's edge is more than 10 from the next groove.
    The loop splits into 3 chunks (port→C1 2.48 m, C1→C2 2.34 m, C2→port 2.62 m incl. the return), equal to ±6 %.
    Exact thirds would put the caps inside the tight end clusters; the middle turns closest to them were used instead.
 

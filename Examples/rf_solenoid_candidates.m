@@ -24,7 +24,7 @@ fprintf('%s',hdr);
 for N=Ns
 i=find(cellfun(@(d) d.N==N && abs(d.L-L)<1e-9,S.designs),1);
 z=S.designs{i}.z;
-if spec.caps_stacked, pocket_hw=0.85; else, pocket_hw=1.8; end
+if spec.caps_stacked, pocket_hw=0.85; else, pocket_hw=2.0; end
 g=build_rf_solenoid_path(z,spec,'return_type',spec.return_type,'seam_deg',90,'pocket_halfwidth_mm',pocket_hw);
 r=evaluate_rf_solenoid(g,spec);
 r.N=N; r.z=z; r.g=g; r.coil_length=max(z)-min(z)+spec.wire_od;
