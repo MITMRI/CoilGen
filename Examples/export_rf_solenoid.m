@@ -23,8 +23,9 @@ z=opt.z;
 %return (spec.return_type): the same wire in a slot directly under the turns along
 %the seam (the 120 mm sphere touches the inner wall, so nothing can go in the bore);
 %seam and return at theta = 90 deg, where the return's near field is mostly along B0.
-%Caps: 2 x 1206 side by side (stacked if spec.caps_stacked), in line with the wire.
-if spec.caps_stacked, pocket_hw=0.85; else, pocket_hw=2.0; end
+%Caps: 2 non-magnetic case 1111 C0G side by side (stacked if spec.caps_stacked), in line with the wire.
+%Non-magnetic because the pockets are ~5 mm from the sample (Knowles Syfer 1111, copper barrier).
+if spec.caps_stacked, pocket_hw=1.6; else, pocket_hw=3.5; end
 g=build_rf_windable_path(z,spec,'seam_deg',90,'pocket_halfwidth_mm',pocket_hw);
 [dmin,where]=min_wire_distance(g.wire,0.015);
 jog_deg=g.options.jog_deg;
@@ -51,7 +52,7 @@ nb=spec.num_breaks; ic=2:nb; nc=numel(ic);
 C=r.C_break_F*1e12;
 Tb=table((1:nc)',d360(g.break_theta(ic))',g.break_z(ic)'*1e3,spec.a*1e3*cos(g.break_theta(ic))', ...
     spec.a*1e3*sin(g.break_theta(ic))',g.break_s(ic)'*1e3,repmat(C,nc,1),repmat(C/2,nc,1), ...
-    'VariableNames',{'cap','theta_deg','z_mm','x_mm','y_mm','wire_arc_from_port_mm','C_total_pF','C_each_1206_pF'});
+    'VariableNames',{'cap','theta_deg','z_mm','x_mm','y_mm','wire_arc_from_port_mm','C_total_pF','C_each_design_pF'});
 writetable(Tb,fullfile(out,'caps.csv'));
 
 %--- summary ---
@@ -101,9 +102,10 @@ end
 fprintf(fid,'Port (to the tune/match board): at the +z end, z %.1f, between the wire start (theta %.1f) and the return (theta %.1f)\n', ...
     g.z_top*1e3,d360(g.feed_theta(2)),d360(g.feed_theta(1)));
 if spec.caps_stacked, how='stacked'; else, how='side by side'; end
-fprintf(fid,['Capacitors in the winding (%d, each 2 x 1206 in parallel, %s, in line with the wire: they sit on the groove floor\n' ...
-    '  between the two cut wire ends, which butt onto the end terminals; pocket %.1f wide x %.1f along the wire, %.2f deep = the groove floor):\n'], ...
-    nc,how,2*g.options.pocket_halfwidth_mm,2*g.options.pocket_halflength_mm,spec.wire_od*1e3+0.05);
+fprintf(fid,['Capacitors in the winding (%d, each 2 non-magnetic case 1111 C0G in parallel, %s, in line with the wire: they sit on\n' ...
+    '  the pocket floor between the two cut wire ends, which butt onto the end terminations at the wire''s height;\n' ...
+    '  pocket %.1f wide x %.1f along the wire, 2.3 deep below the design surface):\n'], ...
+    nc,how,2*g.options.pocket_halfwidth_mm,2*g.options.pocket_halflength_mm);
 for k=1:nc
 fprintf(fid,'  C%d: theta %6.2f deg, z %7.2f\n',k,d360(g.break_theta(ic(k))),g.break_z(ic(k))*1e3);
 end
@@ -117,7 +119,7 @@ fprintf(fid,'  wire length %.2f m coil + %.2f m return\n',g.wire_length,g.strip_
 fprintf(fid,'  B1 (perpendicular to B0) at the centre %.1f uT per A; %.0f uT per sqrt(W) coil only, %.0f with the capacitor loss\n', ...
     r.B1_centre_T_per_A*1e6,r.B1_uT_per_sqrtW,r.B1_uT_per_sqrtW_with_caps);
 fprintf(fid,'  tuning: %.0f pF in series around the loop in total, split in %d equal shares of %.0f pF:\n',r.C_total_F*1e12,nb,C);
-fprintf(fid,'    C1..C%d in the winding = %.0f pF each (2 x %.0f pF 1206), the remaining share is the port network (tune + match ~ %.0f pF)\n',nc,C,C/2,C);
+fprintf(fid,'    C1..C%d in the winding = %.0f pF each (design 2 x %.0f pF; built as 220 + 91 pF Knowles Syfer 1111), the remaining share is the port network (tune + match ~ %.0f pF)\n',nc,C,C/2,C);
 fprintf(fid,'    %.1f V peak across each per A peak; with 2 caps in parallel each carries half the current\n',r.V_break_per_A);
 fprintf(fid,'\nB1 of the real path (coil + return): %.1f %% of the 120 mm sphere volume within +-5 %% of the centre, %.1f %% within +-10 %%\n', ...
     r.vol_within_5*100,r.vol_within_10*100);

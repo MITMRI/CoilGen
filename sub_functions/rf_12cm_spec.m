@@ -15,9 +15,9 @@ spec.groove_w=2*spec.wire_od;
 spec.pitch_min=spec.groove_w+0.0010;    %4.46 mm between turn centres
 spec.bend_min=0.008;
 spec.roi_radius=0.060;                  %optimise B1 over the 120 mm imaging sphere (touches the inner wall)
-spec.num_breaks=3;                      %equal shares of the loop: the port network + 2 caps in the winding (2 x 1206 in parallel each)
-spec.caps_stacked=false;                %false: the two 1206 side by side (pocket 4.0 wide, needs room between turns); true: stacked (1.6 wide)
-spec.cap_Q=2000;                        %assumed Q of the tuning capacitors at f0 (C0G 1206: ~1000-5000)
+spec.num_breaks=3;                      %equal shares of the loop: the port network + 2 caps in the winding (2 non-magnetic case 1111 C0G in parallel each)
+spec.caps_stacked=false;                %false: the two case 1111 parts side by side (pocket 7.0 wide x 8 long x 2.3 deep, mri_cad rf.cap_pocket_*); true: stacked
+spec.cap_Q=2000;                        %assumed Q of the tuning capacitors at f0 (C0G: ~1000-5000)
 %return: the same wire in a slot directly under the turns along the seam, enamel touching the turns over it
 spec.return_type='under';
 end

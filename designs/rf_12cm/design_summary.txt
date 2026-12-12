@@ -19,8 +19,9 @@ Return: the same wire, 206 long, in a slot directly under the turns: centre at r
   it dives into the slot along the U turn (cosine in depth), runs axially at theta 92.2 (inside the jog window) under all
   the jogs, rises to the surface over 10 above the first jog, and ends at the port beside the wire start
 Port (to the tune/match board): at the +z end, z 83.7, between the wire start (theta 103.6) and the return (theta 92.2)
-Capacitors in the winding (2, each 2 x 1206 in parallel, side by side, in line with the wire: they sit on the groove floor
-  between the two cut wire ends, which butt onto the end terminals; pocket 4.0 wide x 8.0 along the wire, 1.78 deep = the groove floor):
+Capacitors in the winding (2, each 2 non-magnetic case 1111 C0G in parallel, side by side, in line with the wire: they sit on
+  the pocket floor between the two cut wire ends, which butt onto the end terminations at the wire's height;
+  pocket 7.0 wide x 8.0 along the wire, 2.3 deep below the design surface):
   C1: theta 150.90 deg, z   31.35
   C2: theta  62.11 deg, z  -31.35
   chunk lengths (port -> C1 -> ... -> return -> port):  2.484 2.329 2.638 m
@@ -31,7 +32,7 @@ Electrical (20 C, at f0):
   wire length 7.24 m coil + 0.21 m return
   B1 (perpendicular to B0) at the centre 94.9 uT per A; 152 uT per sqrt(W) coil only, 132 with the capacitor loss
   tuning: 104 pF in series around the loop in total, split in 3 equal shares of 312 pF:
-    C1..C2 in the winding = 312 pF each (2 x 156 pF 1206), the remaining share is the port network (tune + match ~ 312 pF)
+    C1..C2 in the winding = 312 pF each (design 2 x 156 pF; built as 220 + 91 pF Knowles Syfer 1111), the remaining share is the port network (tune + match ~ 312 pF)
     166.3 V peak across each per A peak; with 2 caps in parallel each carries half the current
 
 B1 of the real path (coil + return): 97.6 % of the 120 mm sphere volume within +-5 % of the centre, 99.9 % within +-10 %

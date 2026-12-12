@@ -30,7 +30,7 @@ that is already wound.**
 | R at f0 | coil 0.78 Ω (DC 0.06 Ω); + 0.25 Ω for capacitors of Q 2000 → **1.03 Ω** |
 | Q | 641 for the coil alone, **≈ 490 with the capacitors**; sample, gradient coils and magnet not included |
 | B1 | 94.9 µT per A at the centre (perpendicular to B0); 152 µT per √W for the coil alone, **132 µT per √W with the capacitors** |
-| Tuning | 104 pF around the loop, in **3 equal shares of 312 pF**: **C1, C2 in the winding (2 × 156 pF 1206 C0G side by side, in parallel)**, and the port's tune/match network; 166 V peak per A peak across each |
+| Tuning | 104 pF around the loop, in **3 equal shares of 312 pF**: **C1, C2 in the winding (2 non-magnetic case 1111 C0G side by side, in parallel: 220 + 91 pF Knowles Syfer)**, and the port's tune/match network; 166 V peak per A peak across each |
 
 Against the previous (not windable) design, 2.53 pitch and 0.8 walls: L 28.4 → 25.9 µH, R with caps 1.18 → 1.03 Ω,
 Q with caps 463 → 486, **B1 per √W with caps 123 → 132 µT** (+7 %, about +7 % SNR). The wider pitch cuts the
@@ -117,18 +117,23 @@ See `figures/unrolled.png` (the former unrolled at true scale, centred on the se
    12.8 mm apart. The tune/match board connects here.
 4. **Capacitors in the winding** (`caps.csv`): just two, both on middle turns where there is plenty of room.
    **C1** is at theta 151°, z +31.4; **C2** at theta 62°, z −31.4. These are the outermost of the widely spaced middle
-   turns, 14–20 from their neighbours. Each is two 1206 **side by side**, **in line with the wire**: the wire is cut,
-   and the caps sit between its two ends, at the wire's own height. The pocket is 4.0 wide (across the wire) × 8 long
-   (along it) and as deep as the groove (1.78), so the caps sit on the same floor as the wire. Each cut wire end
-   runs up to the end terminals and is butt-soldered across both caps.
+   turns, 14–20 from their neighbours. Each is two **non-magnetic case 1111** C0G parts (2.79 × 2.79 × 2.0 mm)
+   **side by side**, **in line with the wire**: the wire is cut, and the caps sit between its two ends. The pocket is
+   7.0 wide (across the wire) × 8 long (along it) × 2.3 deep below the design surface (mri_cad `rf.cap_pocket_*`), so a
+   2.2 mm (max) part's top is 0.1 under the wire's top and the wire centre meets the end terminations 1.43 above the
+   floor; 2.7 of plastic is left under the pocket and about 9 beside it. Each cut wire end runs up to the end
+   terminations and is butt-soldered across both caps. They must be non-magnetic: they sit about 5 mm from the sample,
+   where an ordinary nickel-barrier MLCC is of order 500 ppm of B0 locally (mri_cad `rf/match/README.md`).
    The loop splits into 3 chunks (port→C1 2.48 m, C1→C2 2.33 m, C2→port 2.64 m incl. the return), equal to ±6 %.
 
 ## Capacitors and voltages
 
 The loop needs 104 pF in series in total. It is split in 3 equal shares so the three points see about the same
 voltage: C1, C2 and the port network (tune + match, about 312 pF equivalent). 312 pF is the value for an unloaded
-coil in free space. Use for example **2 × 150 pF** (or 160 + 150) C0G/NP0 1206 per cap, put the trimming on the match
-board, and tune on the bench. The gradient coils 1 mm outside the former (there is no RF shield) will lower L and
+coil in free space. Each site is built as **Knowles Syfer 111121K00221GQTAF9LM (220 pF) + 111121K00910GQTAF9LM
+(91 pF)**, 1 kV C0G, ±2 %, non-magnetic (copper barrier, tin plated), case 1111: 311 pF, 0.35 % under the design
+(about +3.6 kHz, taken up by the match board's coarse bank). `caps.csv`'s `C_each_design_pF` is the design value
+(half the site's 312 pF), not the parts, which are unequal. Put the trimming on the match board, and tune on the bench. The gradient coils 1 mm outside the former (there is no RF shield) will lower L and
 shift the tuning.
 
 Voltage across each cap: 166 V peak per A peak. The two caps side by side share the current, half each.
@@ -161,7 +166,7 @@ Sample loss, coupling to the gradient coils and magnet, and solder joints. All o
 |---|---|
 | `wire_path.csv` | Wire centreline, one row per point from the port around the coil (`part`: lead / ring / jog), then the return (`return`, from the end of the last ring round the U turn and up to the port), with depth below the OD |
 | `turns.csv` | Ring z positions |
-| `caps.csv` | Positions and values of C1 and C2 |
+| `caps.csv` | Positions and design values of C1 and C2 (`C_each_design_pF`: half the site value; the parts are 220 + 91 pF) |
 | `design_summary.txt` | Everything above, as numbers |
 | `figures/unrolled.png`, `figures/B1_maps.png` | Unrolled former; B1 deviation maps in the x-z and y-z planes |
 | `candidates.txt` | Windable candidates: turn count and length, real paths |
