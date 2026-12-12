@@ -11,27 +11,39 @@ frame. All lengths in mm, copper at 20 °C unless noted.
 
 | Coil | Former ID / OD | Wire-centre dia. | Length | Turns | Wire | mT/m/A | R20 | R80 | L | mT/m per √W |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Z (bore, inner) | 132 / 140 | 138.3 | 330 | 38 | 29.1 m | 1.94 | 0.24 Ω | 0.30 Ω | 153 µH | 3.96 |
+| Z (bore, inner), windable | 132 / 140 | 138.3 | 330 | 11 per lobe | 17.7 m | 1.18 | 0.147 Ω | 0.181 Ω | 54 µH | 3.07 |
 | Y (middle) | 142 / 150 | 148.3 | 324 | 28 | 29.5 m | 3.06 | 0.24 Ω | 0.30 Ω | 153 µH | 6.19 |
 | X (B0, outer) | 152 / 160 | 158.3 | 318 | 30 | 37.1 m | 3.25 | 0.31 Ω | 0.38 Ω | 237 µH | 5.86 |
 
 Wire: 14 AWG heavy build, 1.628 mm bare and at most 1.732 mm over the enamel (NEMA MW1000).
 Neighbouring wires are at least 0.8 mm apart, a 2.53 mm pitch at the densest place.
 Turns are CoilGen contour levels; wire lengths exclude the leads from the terminals to the amplifier.
-For example, 10 mT/m takes (10/3.96)² = 6.4 W and 5.2 A on Z.
+For example, 10 mT/m takes (10/3.07)² = 10.6 W and 8.5 A on Z.
+
+**Z is the hand-windable layout** (`Examples/halbach_12cm_windable_z.py`, `windable_z_summary.txt`,
+`figures/Z_windable_unrolled.png`), not a CoilGen contour layout: grooves 3.46 mm wide (twice the
+wire, which has kinks) with 1 mm walls (4.46 mm pitch), every bend at least 7.9 mm radius (0.3 in is the
+tightest that winds), four spirals wound from their centres out, and no wire ever passes under wire
+already wound (it is glued in segments as it goes). Where two wires stack, the one wound first is in a
+slot (centre 2.25 mm deep). Its CSV has the same columns as the others; `crossing` = 1 marks wire in a
+slot. The former needs grooves 2 × wire wide (mri_cad: `groove_clear`) for it. The CoilGen Z it replaced
+(38 turns, 1.94 mT/m/A, 0.24 Ω, 153 µH) cannot be wound by hand.
 
 Maximum nonlinearity of the real wire, `max|Bz − G·r − c| / (G·R)` over a sphere of radius R, in %:
 
 | Sphere diameter | 60 | 80 | 100 | 110 | 120 mm |
 |---|---|---|---|---|---|
-| Z | 0.19 | 0.50 | 1.20 | 1.82 | 3.61 |
+| Z | 0.47 | 0.92 | 2.37 | 4.22 | 8.21 |
 | Y | 0.07 | 0.19 | 0.46 | 0.69 | 1.01 |
 | X | 0.06 | 0.11 | 0.23 | 0.35 | 0.59 |
 
+Z (windable) is `max|Bx − G·z| / (G·R)` with G from the central 40 mm; after a full linear fit it is
+0.32 / 2.22 / 8.06 % at 60 / 100 / 120 mm. Fewer, wider-spaced turns cost linearity at the edge.
+
 The worst error is at the very edge of the sphere. There it is only 9 mm from the wire, and one
-turn's own field is a large part of the gradient field. At 10 mT/m and 45 mT, Z's worst edge error
-(22 µT, 2.2 mm of image shift) is about the same as 500 ppm of B0 (22.5 µT, 2.25 mm). Everything
-else is several times smaller. It is a fixed distortion that can be corrected in reconstruction
+turn's own field is a large part of the gradient field. At 10 mT/m, the old Z's worst edge error
+(22 µT, 2.2 mm of image shift) was about the same as 500 ppm of B0 at 45 mT (22.5 µT, 2.25 mm); the
+windable Z's is about 2.3 times that, at the edge of the 120 mm sphere only (2.4 % at 100 mm). It is a fixed distortion that can be corrected in reconstruction
 from these wire paths.
 
 ## Files
@@ -39,7 +51,8 @@ from these wire paths.
 | File | What it is |
 |---|---|
 | `wire_paths/{Z,Y,X}_wire_path.csv` | **Wire centreline for CAD**, magnet frame, mm (see below) |
-| `design_summary.txt` | Per coil: former, groove and slot depths, crossings, terminals, z extent, R, L, efficiency |
+| `windable_z_summary.txt`, `figures/Z_windable_unrolled.png` | The windable Z: checks (bends, spacing, crossing order), R, L, efficiency, nonlinearity; the unrolled layout |
+| `design_summary.txt` | Per coil: former, groove and slot depths, crossings, terminals, z extent, R, L, efficiency (its Z section, `results/Z_coil.mat` and `figures/Z_*` other than `Z_windable_unrolled.png` are the CoilGen Z that was replaced) |
 | `results/{Z,Y,X}_coil.mat` | Full result (`res`): CoilGen layout, wire path in the CoilGen frame, field check, spacing, R, L, AC resistance |
 | `figures/*_unrolled.png` | Each former unrolled at true scale, crossings (leads) in black, terminals in yellow, with a 1:1 zoom of the densest 50×30 mm (wire drawn at its real diameter) |
 | `figures/nested_coils.png` | The three coils nested, with the 120 mm sphere |
