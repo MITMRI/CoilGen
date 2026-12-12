@@ -2,41 +2,43 @@
 Magnet frame: x = B0, z = bore, theta from +x toward +y. Lengths in mm.
 
 Former: ID 120, OD 130. Wire: 14 AWG heavy build magnet wire, 1.628 bare, 1.732 max over the enamel,
-  in a groove on the outside, flush: turn (centre) radius 64.13, groove depth 1.73 (width ~1.8), 3.27 of plastic under the groove
-  min pitch 2.53 (0.8 plastic between grooves); closest wires in the path 2.53
-Turns (z of the ring centre, wound from +z to -z, counter-clockwise seen from +z):
-  69.02 66.49 63.96 61.43 58.89 56.36 30.36 17.02 5.09 -5.09 -17.02 -30.36 -56.36 -58.89 -61.43 -63.96 -66.49 -69.02
-  pitches:  2.53 2.53 2.53 2.53 2.53 26.00 13.34 11.93 10.19 11.93 13.34 26.00 2.53 2.53 2.53 2.53 2.53
-  coil length over the wire 139.8; leads to 73.0 / -73.0
-Jogs: each turn steps to the next across the seam at theta = 90, over 30 deg (33.6 of arc), smooth (raised cosine) in z
-  top lead: the wire starts at theta 105.0, z 73.0 and runs axially to the first ring
-  bottom lead: the wire leaves the last ring at theta 75.0 and runs axially to z -73.0
-Return: the same wire, 176 long, in a slot directly under the turns: centre at r 62.35 (2.65 below the OD),
+  in a groove on the outside, flush: turn (centre) radius 64.13, groove 3.46 wide (2 x wire, it has kinks) and 1.73 deep, 3.27 of plastic under it
+  hand-windable: turns >= 4.46 apart (1.0 of plastic between grooves); closest wires in the path 4.43 (in the jogs, square to the wire)
+  every bend of the centreline >= 8 (geodesic; 0.3 in = 7.62 is the tightest that winds), no corners;
+  the wire never passes under wire already wound (lay the return first, then wind from the -z end to the port)
+Turns (z of the ring centre; the path runs from the port at +z to -z, counter-clockwise seen from +z):
+  73.73 69.26 64.80 60.33 55.87 51.41 31.35 17.17 5.10 -5.10 -17.17 -31.35 -51.41 -55.87 -60.33 -64.80 -69.26 -73.73
+  pitches:  4.46 4.46 4.46 4.46 4.46 20.05 14.19 12.07 10.20 12.07 14.19 20.05 4.46 4.46 4.46 4.46 4.46
+  coil length over the wire 149.2; leads to 83.7 / -90.8
+Jogs: each turn steps to the next across the seam at theta = 90, over 41.5 deg (46.5 of arc), smooth (raised cosine) in z
+  top lead: the wire starts at the port, theta 103.6, z 83.7, runs axially down and turns into the first ring with a 8 radius arc
+  bottom: the last ring turns down at theta 69.2, makes a U turn below the coil (lowest z -90.8) and becomes the return
+Return: the same wire, 206 long, in a slot directly under the turns: centre at r 62.35 (2.65 below the OD),
   slot floor 3.51 below the OD, 1.49 of plastic left inside. Laid in before winding; the jogs cross over it,
   enamel touching (17 crossings).
-  at the bottom the wire dives from the lead (theta 75.0, z -73.0) into the slot, runs along z = -73.0 to theta 90,
-  axially at theta 90 from z -73.0 to 73.0 under the jogs, along z = 73.0 to theta 99.6, and comes up to the port
-Port (to the tune/match board): at the +z end, z 73.0, between the wire start (theta 105.0) and the return (theta 99.6)
+  it dives into the slot along the U turn (cosine in depth), runs axially at theta 92.2 (inside the jog window) under all
+  the jogs, rises to the surface over 10 above the first jog, and ends at the port beside the wire start
+Port (to the tune/match board): at the +z end, z 83.7, between the wire start (theta 103.6) and the return (theta 92.2)
 Capacitors in the winding (2, each 2 x 1206 in parallel, side by side, in line with the wire: they sit on the groove floor
   between the two cut wire ends, which butt onto the end terminals; pocket 4.0 wide x 8.0 along the wire, 1.78 deep = the groove floor):
-  C1: theta 147.00 deg, z   30.36
-  C2: theta  68.00 deg, z  -30.36
-  chunk lengths (port -> C1 -> ... -> return -> port):  2.480 2.342 2.617 m
+  C1: theta 150.90 deg, z   31.35
+  C2: theta  62.11 deg, z  -31.35
+  chunk lengths (port -> C1 -> ... -> return -> port):  2.484 2.329 2.638 m
 
 Electrical (20 C, at f0):
-  L 28.44 uH; coil R 0.910 ohm (wire dc 0.060, wire ac 0.888, return 0.022), coil-only Q 602
-  with capacitors of Q 2000: + 0.274 ohm -> R 1.184 ohm, Q 463 (sample, gradient coils and magnet not included)
-  wire length 7.26 m coil + 0.18 m return
-  B1 (perpendicular to B0) at the centre 94.7 uT per A; 140 uT per sqrt(W) coil only, 123 with the capacitor loss
-  tuning: 95 pF in series around the loop in total, split in 3 equal shares of 284 pF:
-    C1..C2 in the winding = 284 pF each (2 x 142 pF 1206), the remaining share is the port network (tune + match ~ 284 pF)
-    182.6 V peak across each per A peak; with 2 caps in parallel each carries half the current
+  L 25.91 uH; coil R 0.778 ohm (wire dc 0.060, wire ac 0.757, return 0.022), coil-only Q 641
+  with capacitors of Q 2000: + 0.250 ohm -> R 1.028 ohm, Q 486 (sample, gradient coils and magnet not included)
+  wire length 7.24 m coil + 0.21 m return
+  B1 (perpendicular to B0) at the centre 94.9 uT per A; 152 uT per sqrt(W) coil only, 132 with the capacitor loss
+  tuning: 104 pF in series around the loop in total, split in 3 equal shares of 312 pF:
+    C1..C2 in the winding = 312 pF each (2 x 156 pF 1206), the remaining share is the port network (tune + match ~ 312 pF)
+    166.3 V peak across each per A peak; with 2 caps in parallel each carries half the current
 
-B1 of the real path (coil + return): 96.9 % of the 120 mm sphere volume within +-5 % of the centre, 99.8 % within +-10 %
+B1 of the real path (coil + return): 97.6 % of the 120 mm sphere volume within +-5 % of the centre, 99.9 % within +-10 %
 Uniformity over a sphere:
   diameter    spread(max-min)/(max+min)   min..max vs centre
-     80          0.75 %                   -0.76 ..  +0.74 %
-    100          2.30 %                   -2.39 ..  +2.21 %
-    110          3.97 %                   -4.13 ..  +3.79 %
-    116          6.80 %                   -5.76 ..  +7.99 %
-    120         13.84 %                   -7.26 .. +22.54 %
+     80          0.70 %                   -0.68 ..  +0.73 %
+    100          2.42 %                   -2.69 ..  +2.14 %
+    110          4.08 %                   -4.52 ..  +3.61 %
+    116          7.07 %                   -5.94 ..  +8.36 %
+    120         13.04 %                   -7.31 .. +20.50 %

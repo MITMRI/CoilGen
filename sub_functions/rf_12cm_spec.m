@@ -9,7 +9,11 @@ spec.wire_name='14 AWG heavy build magnet wire';
 spec.wire_bare=1.628e-3;                %copper diameter
 spec.wire_od=1.732e-3;                  %max diameter over the enamel
 spec.a=spec.former_od/2-spec.wire_od/2; %turn radius: wire flush with the outer surface
-spec.pitch_min=spec.wire_od+0.0008;     %0.8 mm plastic between turns
+%hand-windable (the wire has kinks; it is glued in segments as it is wound): grooves twice the wire, 1 mm of
+%plastic between them, every bend at least 8 mm radius (0.3 in = 7.62 is the tightest that winds)
+spec.groove_w=2*spec.wire_od;
+spec.pitch_min=spec.groove_w+0.0010;    %4.46 mm between turn centres
+spec.bend_min=0.008;
 spec.roi_radius=0.060;                  %optimise B1 over the 120 mm imaging sphere (touches the inner wall)
 spec.num_breaks=3;                      %equal shares of the loop: the port network + 2 caps in the winding (2 x 1206 in parallel each)
 spec.caps_stacked=false;                %false: the two 1206 side by side (pocket 4.0 wide, needs room between turns); true: stacked (1.6 wide)

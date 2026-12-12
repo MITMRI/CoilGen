@@ -1,7 +1,10 @@
-%Export the chosen 12 cm RF solenoid to designs/rf_12cm for CAD: wire
-%centreline (CSV), turn positions, return and the winding capacitors, a
-%summary and figures. Run rf_solenoid_sweep.m first. Set N before running
-%to export another turn count (default 12). See designs/rf_12cm/README.md.
+%Export the 12 cm RF solenoid to designs/rf_12cm for CAD: wire centreline (CSV),
+%turn positions, return and the winding capacitors, a summary and figures.
+%The path is the hand-windable one (build_rf_windable_path: grooves 2 x wire,
+%bends >= spec.bend_min, nothing under wire already wound); the turn positions
+%are optimised here for spec.pitch_min with turn centres at |z| <= z_max.
+%Set N or z_max before running to export another (default 18, 0.075 m).
+%See designs/rf_12cm/README.md.
 %
 %Magnet frame: x = B0, z = bore, theta from +x toward +y. Lengths in mm in the files.
 
@@ -12,22 +15,19 @@ addpath(fullfile(pwd,'sub_functions'));
 out=fullfile(pwd,'designs','rf_12cm');
 for d={'figures'}, if ~exist(fullfile(out,d{1}),'dir'), mkdir(fullfile(out,d{1})); end, end
 if ~exist('N','var'), N=18; end
-S=load(fullfile(out,'sweep.mat')); spec=rf_12cm_spec();
-i=find(cellfun(@(d) d.N==N && abs(d.L-0.160)<1e-9,S.designs),1);
-z=S.designs{i}.z;
+if ~exist('z_max','var'), z_max=0.075; end
+spec=rf_12cm_spec();
+opt=optimize_solenoid_turns(N,spec.a,z_max,spec.pitch_min,spec.roi_radius);
+z=opt.z;
 
 %return (spec.return_type): the same wire in a slot directly under the turns along
 %the seam (the 120 mm sphere touches the inner wall, so nothing can go in the bore);
 %seam and return at theta = 90 deg, where the return's near field is mostly along B0.
 %Caps: 2 x 1206 side by side (stacked if spec.caps_stacked), in line with the wire.
 if spec.caps_stacked, pocket_hw=0.85; else, pocket_hw=2.0; end
-ret_opts={'return_type',spec.return_type,'seam_deg',90,'pocket_halfwidth_mm',pocket_hw};
-%widen the jogs until neighbouring wires keep the minimum pitch everywhere
-for jog_deg=30:5:90
-g=build_rf_solenoid_path(z,spec,'jog_deg',jog_deg,ret_opts{:});
+g=build_rf_windable_path(z,spec,'seam_deg',90,'pocket_halfwidth_mm',pocket_hw);
 [dmin,where]=min_wire_distance(g.wire,0.015);
-if dmin>=spec.pitch_min-1e-5, break, end
-end
+jog_deg=g.options.jog_deg;
 r=evaluate_rf_solenoid(g,spec);
 r.N=N; r.z=z; r.g=g; r.coil_length=max(z)-min(z)+spec.wire_od; r.min_wire_distance=dmin;
 res=r; save(fullfile(out,sprintf('rf_solenoid_N%d.mat',N)),'res','spec');
@@ -61,18 +61,23 @@ fprintf(fid,'12 cm Halbach RF solenoid, %d turns. B0 = %.0f mT along x, f0 = %.4
 fprintf(fid,'Magnet frame: x = B0, z = bore, theta from +x toward +y. Lengths in mm.\n\n');
 fprintf(fid,'Former: ID %.0f, OD %.0f. Wire: %s, %.3f bare, %.3f max over the enamel,\n', ...
     spec.former_id*1e3,spec.former_od*1e3,spec.wire_name,spec.wire_bare*1e3,od);
-fprintf(fid,'  in a groove on the outside, flush: turn (centre) radius %.2f, groove depth %.2f (width ~%.1f), %.2f of plastic under the groove\n', ...
-    spec.a*1e3,od,od+0.1,wall-od);
-fprintf(fid,'  min pitch %.2f (0.8 plastic between grooves); closest wires in the path %.2f\n',spec.pitch_min*1e3,dmin*1e3);
-fprintf(fid,'Turns (z of the ring centre, wound from +z to -z, counter-clockwise seen from +z):\n ');
+fprintf(fid,'  in a groove on the outside, flush: turn (centre) radius %.2f, groove %.2f wide (2 x wire, it has kinks) and %.2f deep, %.2f of plastic under it\n', ...
+    spec.a*1e3,spec.groove_w*1e3,od,wall-od);
+fprintf(fid,'  hand-windable: turns >= %.2f apart (%.1f of plastic between grooves); closest wires in the path %.2f (in the jogs, square to the wire)\n', ...
+    spec.pitch_min*1e3,(spec.pitch_min-spec.groove_w)*1e3,dmin*1e3);
+fprintf(fid,'  every bend of the centreline >= %.0f (geodesic; 0.3 in = 7.62 is the tightest that winds), no corners;\n',spec.bend_min*1e3);
+fprintf(fid,'  the wire never passes under wire already wound (lay the return first, then wind from the -z end to the port)\n');
+fprintf(fid,'Turns (z of the ring centre; the path runs from the port at +z to -z, counter-clockwise seen from +z):\n ');
 fprintf(fid,' %.2f',sort(z,'descend')*1e3); fprintf(fid,'\n');
 pz=-diff(sort(z,'descend'))*1e3;
 fprintf(fid,'  pitches: '); fprintf(fid,' %.2f',pz); fprintf(fid,'\n');
 fprintf(fid,'  coil length over the wire %.1f; leads to %.1f / %.1f\n',r.coil_length*1e3,g.z_top*1e3,g.z_bottom*1e3);
-fprintf(fid,'Jogs: each turn steps to the next across the seam at theta = %.0f, over %.0f deg (%.1f of arc), smooth (raised cosine) in z\n', ...
-    d360(g.seam_theta),g.options.jog_deg,deg2rad(g.options.jog_deg)*spec.a*1e3);
-fprintf(fid,'  top lead: the wire starts at theta %.1f, z %.1f and runs axially to the first ring\n',d360(g.feed_theta(2)),g.z_top*1e3);
-fprintf(fid,'  bottom lead: the wire leaves the last ring at theta %.1f and runs axially to z %.1f\n',d360(g.strip_theta_end),g.z_bottom*1e3);
+fprintf(fid,'Jogs: each turn steps to the next across the seam at theta = %.0f, over %.1f deg (%.1f of arc), smooth (raised cosine) in z\n', ...
+    d360(g.seam_theta),g.options.jog_deg,g.jog*1e3);
+fprintf(fid,'  top lead: the wire starts at the port, theta %.1f, z %.1f, runs axially down and turns into the first ring with a %.0f radius arc\n', ...
+    d360(g.feed_theta(2)),g.z_top*1e3,spec.bend_min*1e3);
+fprintf(fid,'  bottom: the last ring turns down at theta %.1f, makes a U turn below the coil (lowest z %.1f) and becomes the return\n', ...
+    d360(g.strip_theta_end),g.z_bottom*1e3);
 switch g.return_type
 case 'under'
 rr=g.return_radius*1e3;
@@ -81,10 +86,9 @@ fprintf(fid,'Return: the same wire, %.0f long, in a slot directly under the turn
 fprintf(fid,'  slot floor %.2f below the OD, %.2f of plastic left inside. Laid in before winding; the jogs cross over it,\n', ...
     spec.former_od/2*1e3-rr+od/2,wall-(spec.former_od/2*1e3-rr+od/2));
 fprintf(fid,'  enamel touching (%d crossings).\n',N-1);
-fprintf(fid,'  at the bottom the wire dives from the lead (theta %.1f, z %.1f) into the slot, runs along z = %.1f to theta %.0f,\n', ...
-    d360(g.strip_theta_end),g.z_bottom*1e3,g.z_bottom*1e3,d360(g.seam_theta));
-fprintf(fid,'  axially at theta %.0f from z %.1f to %.1f under the jogs, along z = %.1f to theta %.1f, and comes up to the port\n', ...
-    d360(g.seam_theta),g.z_bottom*1e3,g.z_top*1e3,g.z_top*1e3,d360(g.feed_theta(1)));
+fprintf(fid,'  it dives into the slot along the U turn (cosine in depth), runs axially at theta %.1f (inside the jog window) under all\n', ...
+    d360(g.feed_theta(1)));
+fprintf(fid,'  the jogs, rises to the surface over %.0f above the first jog, and ends at the port beside the wire start\n',g.options.rise_mm);
 case 'bore'
 rr=g.options.return_radius*1e3;
 fprintf(fid,'Return: the same wire inside the bore, centre at r %.2f, along theta %.0f, through holes at both ends\n',rr,d360(g.seam_theta));
@@ -201,7 +205,7 @@ axis equal; xlim([-68 68]); ylim([-90 90]); xlabel('mm'); ylabel('z, mm');
 title({['B1 deviation from centre, %, ' names_pl{k}],'dashed 120 mm, dotted 110 mm sphere; wire to scale, grey = former'});
 end
 exportgraphics(f,fullfile(out,'figures','B1_maps.png'),'Resolution',200); close(f);
-fprintf('closest wires %.2f mm (jog %d deg)\n',dmin*1e3,jog_deg);
+fprintf('closest wires %.2f mm (jog %.1f deg)\n',dmin*1e3,jog_deg);
 
 function Q=densify(P,h)
 %points along the polyline P at most h apart

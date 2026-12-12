@@ -8,32 +8,43 @@ Magnet frame as in `designs/12cm`: **x = B0, z = bore**, theta measured from +x 
 The imaging volume is a **120 mm sphere that touches the former's inner wall** (ID 120). So nothing can go
 inside the bore, and the edge of the sphere at the coil's midplane is only 4.1 mm from the turns.
 
-## The design (18 turns)
+## The design (18 turns, hand-windable)
+
+The coil is wound by hand from 14 AWG that is not perfectly straight (it has kinks) and glued in segments as it
+goes. So, as for the Z gradient coil: **grooves twice the wire's width, 1 mm of plastic between grooves, every bend
+at least 8 mm radius (0.3 in = 7.62 is the tightest that winds), no corners, and the wire never passes under wire
+that is already wound.**
 
 | | |
 |---|---|
 | Former | ID 120, OD 130, printed; fits inside the Z gradient former (ID 132) |
 | Wire | **14 AWG heavy build magnet wire**, the same as the gradient coils: 1.628 bare, 1.732 max over the enamel (NEMA MW1000) |
-| Groove | on the outside, wire flush: 1.73 deep, ~1.8 wide, 3.27 of plastic under it; turn (centre) radius 64.13 |
-| Turns | 18, ring centres at z = ±69.02, ±66.49, ±63.96, ±61.43, ±58.89, ±56.36, ±30.36, ±17.02, ±5.09 (`turns.csv`) |
-| Pitch | 6 turns at the 2.53 minimum (0.8 plastic between grooves) at each end; 26.0, 13.3, 11.9, 10.2 towards the middle |
-| Length | 139.8 over the wire, leads to ±73.0 |
-| Wire length | 7.26 m coil + 0.18 m return |
-| Return | the same wire, in a slot directly under the turns at theta = 90° (the seam) |
-| L | 28.4 µH |
-| R at f0 | coil 0.91 Ω (DC 0.06 Ω); + 0.27 Ω for capacitors of Q 2000 → **1.18 Ω** |
-| Q | 600 for the coil alone, **≈ 460 with the capacitors**; sample, gradient coils and magnet not included |
-| B1 | 94.7 µT per A at the centre (perpendicular to B0); 140 µT per √W for the coil alone, **123 µT per √W with the capacitors** |
-| Tuning | 95 pF around the loop, in **3 equal shares of 284 pF**: **C1, C2 in the winding (2 × ~142 pF 1206 C0G side by side, in parallel)**, and the port's tune/match network; 183 V peak per A peak across each |
+| Groove | on the outside, wire flush: **3.46 wide (2 × wire)**, 1.73 deep, 3.27 of plastic under it; turn (centre) radius 64.13 |
+| Turns | 18, ring centres at z = ±73.73, ±69.26, ±64.80, ±60.33, ±55.87, ±51.41, ±31.35, ±17.17, ±5.10 (`turns.csv`) |
+| Pitch | 6 turns at the **4.46 minimum** (groove + 1.0 wall) at each end; 20.1, 14.2, 12.1, 10.2 towards the middle |
+| Length | 149.2 over the wire; port at z +83.7, lowest point (the U turn into the return) z −90.8 |
+| Bends | ≥ 7.9 mm everywhere in 3D (8 mm geodesic on the former); jogs 46.5 mm long |
+| Wire length | 7.24 m coil + 0.21 m return |
+| Return | the same wire, in a slot directly under the turns beside the seam (theta 92°), laid first |
+| L | 25.9 µH |
+| R at f0 | coil 0.78 Ω (DC 0.06 Ω); + 0.25 Ω for capacitors of Q 2000 → **1.03 Ω** |
+| Q | 641 for the coil alone, **≈ 490 with the capacitors**; sample, gradient coils and magnet not included |
+| B1 | 94.9 µT per A at the centre (perpendicular to B0); 152 µT per √W for the coil alone, **132 µT per √W with the capacitors** |
+| Tuning | 104 pF around the loop, in **3 equal shares of 312 pF**: **C1, C2 in the winding (2 × 156 pF 1206 C0G side by side, in parallel)**, and the port's tune/match network; 166 V peak per A peak across each |
+
+Against the previous (not windable) design, 2.53 pitch and 0.8 walls: L 28.4 → 25.9 µH, R with caps 1.18 → 1.03 Ω,
+Q with caps 463 → 486, **B1 per √W with caps 123 → 132 µT** (+7 %, about +7 % SNR). The wider pitch cuts the
+proximity loss between neighbouring turns by more than the shorter coil loses in L.
+The coil is 9 mm longer, so the two end clusters move out to ±73.7 to keep the same uniformity.
 
 B1 (the field perpendicular to B0) of the real wire path, including the jogs and the return:
 
-- **96.9 % of the 120 mm sphere's volume is within ±5 % of the centre value, and 99.8 % is within ±10 %.**
+- **97.6 % of the 120 mm sphere's volume is within ±5 % of the centre value, and 99.9 % is within ±10 %.**
 - Worst case over a sphere, `(max−min)/(max+min)`:
 
 | Sphere diameter | 80 | 100 | 110 | 116 | 120 |
 |---|---|---|---|---|---|
-| spread | 0.75 % | 2.3 % | 4.0 % | 6.8 % | 14 % |
+| spread | 0.70 % | 2.4 % | 4.1 % | 7.1 % | 13 % |
 
 The worst points are in a thin shell against the wall, between turns. There each turn's own field
 dominates, and moving turns can't fix that. For RF this matters much less than for gradients. A B1 that is
@@ -42,8 +53,9 @@ dominates, and moving turns can't fix that. For RF this matters much less than f
 ## 14 AWG instead of litz
 
 At 3.07 MHz the current only flows in the outer 38 µm of a solid wire (the skin depth). The field of the
-neighbouring turns crowds it further (proximity effect), so 14 AWG has **15× its DC resistance** here.
-The same 18-turn coil in 1000 × 48 AWG litz had 0.35 Ω.
+neighbouring turns crowds it further (proximity effect), so 14 AWG has **13× its DC resistance** here (15× at the old
+2.53 pitch). The old 18-turn coil in 1000 × 48 AWG litz had 0.35 Ω; the table below is for that old pitch, and the
+wider pitch here narrows the gap a little.
 
 At 3 MHz the noise comes mostly from the coil, so SNR goes as B1 per √W. The losses outside the winding
 are the same for either wire, so they narrow the gap:
@@ -61,18 +73,22 @@ way to win back some Q. The cap Q is the `cap_Q` input in `rf_12cm_spec.m`.
 
 ## Why 18 turns
 
-`sweep.txt` gives the optimum turn positions, optimised over the 120 mm sphere, for 4–30 turns and lengths of 100–160 mm.
-`candidates.txt` evaluates the real paths (Q and B1 per √W given as coil only / with Q 2000 capacitors):
+`candidates.txt` optimises the turn positions (over the 120 mm sphere, at the 4.46 pitch) for 14–22 turns with
+the outermost turn centre at most 69, 75 or 80 from the middle, and evaluates the real windable paths
+(Q and B1 per √W given as coil only / with Q 2000 capacitors):
 
 | Turns | Length | Wire | Q | B1 per √W | worst over 110 / 120 mm | volume of 120 mm sphere within ±5 % / ±10 % |
 |---|---|---|---|---|---|---|
-| 12 | 130 | 4.9 m | 468 / 380 | 122 / 110 µT | 7.2 / 22 % | 92 / 98.6 % |
-| 16 | 130 | 6.5 m | 572 / 445 | 141 / 124 µT | 6.0 / 15 % | 92 / 99.8 % |
-| **18** | **140** | **7.3 m** | **602 / 463** | **140 / 123 µT** | **4.0 / 14 %** | **97 / 99.8 %** |
-| 22 | 143 | 8.9 m | 687 / 511 | 154 / 133 µT | 4.2 / 9 % | 96 / 100 % |
-| 28 | 157 | 11.3 m | 775 / 559 | 162 / 138 µT | 2.8 / 5.7 % | 100 / 100 % |
+| 14 | 133 | 5.8 m | 563 / 439 | 141 / 125 µT | 6.4 / 19 % | 91 / 99.6 % |
+| 16 | 132 | 6.6 m | 625 / 476 | 152 / 133 µT | 7.8 / 16 % | 85 / 98.2 % |
+| 18 (ends at ±69) | 140 | 7.4 m | 662 / 498 | 159 / 138 µT | 6.8 / 12 % | 90 / 100 % |
+| **18** | **149** | **7.5 m** | **641 / 486** | **152 / 132 µT** | **4.1 / 13 %** | **98 / 99.9 %** |
+| 20 | 152 | 8.3 m | 690 / 513 | 158 / 136 µT | 4.2 / 10 % | 97 / 100 % |
+| 22 | 152 | 9.1 m | 739 / 539 | 173 / 148 µT | 5.2 / 9 % | 98 / 100 % |
 
-18 turns gave the best uniformity for the wire it uses. Other turn counts: `N=22; export_rf_solenoid`.
+18 turns over 149 mm gives the old design's uniformity for the least wire. With the ends held at ±69 (the old
+length) the wider pitch fits fewer turns in each end cluster and the 110 mm sphere gets worse (6.8 %).
+Other choices: `N=20; z_max=0.075; export_rf_solenoid`.
 
 The turns cannot be evenly spaced. The optimum puts 6 turns at the minimum pitch at each end, which
 replaces the field a longer coil would add, and spreads the rest out in the middle.
@@ -82,56 +98,52 @@ replaces the field a longer coil would add, and spreads the rest out in the midd
 See `figures/unrolled.png` (the former unrolled at true scale, centred on the seam) and `figures/B1_maps.png`
 (B1 in the x-z and y-z planes, with the wire drawn to scale).
 
-1. **Return first.** A solenoid's two ends are at opposite ends of the coil, so one has to come back. The 14 AWG
-   wire is thin enough to run directly under the turns. It lies in a slot along **theta = 90°** (the seam), with its
+1. **Return first.** A solenoid's two ends are at opposite ends of the coil, so one has to come back. It runs
+   directly under the turns, in a slot along **theta 92.2°** (just past the seam at 90°, inside the jog window),
    centre at r 62.35, 2.65 below the OD. The slot floor is 3.51 below the OD, which leaves **1.49 of plastic**
-   inside. The slot is open from the outside, so the wire is laid in before winding. Its path: from the bottom
-   lead (theta 75°, z −73.0) along z = −73.0 to theta 90°, axially up to z +73.0, along z = +73.0 to theta 99.6°,
-   then up to the port.
-2. **Rings and jogs.** Each turn is a ring at constant z, flush in its groove. The step to the next turn happens in
-   a 30° "jog" (34 mm of arc), raised-cosine in z and centred on the seam. So all **17 jogs cross over the return**,
-   enamel touching it, just like the gradient-coil crossings. The grooves elsewhere are plain circles. Neighbouring
-   grooves are at least 2.53 apart everywhere, jogs included. Winding goes counter-clockwise seen from +z, from the
-   +z end (wire start at theta 105°, z 73.0) to the −z end (wire end at theta 75°, z −73.0).
+   inside. Start at the port (z +83.7): the return goes straight down the slot to z −82.3, then turns in a U of
+   8.6 mm radius below the coil (lowest point z −90.8) and comes up, rising to the surface (cosine in depth) along
+   the U, into the groove of the last ring at theta 69°. Glue it in. It surfaces again just above the first jog.
+2. **Rings and jogs, from the −z end up.** Each turn is a ring at constant z, flush in its groove. The step to the
+   next turn is a 46.5 mm (41.5°) **jog**, raised-cosine in z and centred on the seam, long enough that the largest
+   step (20 mm) keeps an 8 mm bend radius. All **17 jogs cross over the return**, enamel touching it, and nothing
+   ever goes under a wire already in place. Neighbouring grooves are at least 4.43 apart square to the wire,
+   jogs included (4.46 between rings). Winding from the −z end, the coil runs clockwise seen from +z; at the top the
+   last ring turns up into the port with an 8 mm arc (the wire start, theta 103.6°, z +83.7).
    The return and a jog over it differ by at most a few hundred volts during a pulse; heavy-build enamel is rated in kV.
-   Theta = 90° is where the return's near field points along B0, which does nothing in RF. Under the seam it also
+   Near theta = 90° the return's near field points along B0, which does nothing in RF, and under the seam it
    cancels the jogs' axial current.
-3. **Port** at the +z end, z 73.0, between the wire start (theta 105°) and the return coming up (theta 99.6°),
-   6 mm apart. The tune/match board connects here.
+3. **Port** at the +z end, z 83.7, between the return (theta 92.2°) and the wire start (theta 103.6°),
+   12.8 mm apart. The tune/match board connects here.
 4. **Capacitors in the winding** (`caps.csv`): just two, both on middle turns where there is plenty of room.
-   **C1** is at theta 147°, z +30.4; **C2** at theta 68°, z −30.4. These are the outermost of the widely spaced middle
-   turns, 13–26 from their neighbours. Each is two 1206 **side by side**, **in line with the wire**: the wire is cut,
+   **C1** is at theta 151°, z +31.4; **C2** at theta 62°, z −31.4. These are the outermost of the widely spaced middle
+   turns, 14–20 from their neighbours. Each is two 1206 **side by side**, **in line with the wire**: the wire is cut,
    and the caps sit between its two ends, at the wire's own height. The pocket is 4.0 wide (across the wire) × 8 long
-   (along it) and as deep as the groove (1.78), so the caps sit on the same floor as the wire, which leaves 3.2 of
-   plastic. The two caps lie parallel to the wire, one beside the other, and each cut wire end runs up to the end
-   terminals and is butt-soldered across both of them. The pocket's edge is more than 10 from the next groove.
-   The loop splits into 3 chunks (port→C1 2.48 m, C1→C2 2.34 m, C2→port 2.62 m incl. the return), equal to ±6 %.
-   Exact thirds would put the caps inside the tight end clusters; the middle turns closest to them were used instead.
+   (along it) and as deep as the groove (1.78), so the caps sit on the same floor as the wire. Each cut wire end
+   runs up to the end terminals and is butt-soldered across both caps.
+   The loop splits into 3 chunks (port→C1 2.48 m, C1→C2 2.33 m, C2→port 2.64 m incl. the return), equal to ±6 %.
 
 ## Capacitors and voltages
 
-The loop needs 95 pF in series in total. It is split in 3 equal shares so the three points see about the same
-voltage: C1, C2 and the port network (tune + match, about 284 pF equivalent). 284 pF is the value for an unloaded
-coil in free space. Use for example **2 × 140 pF** (or 150 + 130) C0G/NP0 1206 per cap, put the trimming on the match
+The loop needs 104 pF in series in total. It is split in 3 equal shares so the three points see about the same
+voltage: C1, C2 and the port network (tune + match, about 312 pF equivalent). 312 pF is the value for an unloaded
+coil in free space. Use for example **2 × 150 pF** (or 160 + 150) C0G/NP0 1206 per cap, put the trimming on the match
 board, and tune on the bench. The gradient coils 1 mm outside the former (there is no RF shield) will lower L and
 shift the tuning.
 
-Voltage across each cap: 183 V peak per A peak. The two caps side by side share the current, half each.
-A 100 µs hard 90° pulse needs 58.7 µT rotating, 117 µT linear, so 1.24 A peak, about **230 V per cap** and
-0.9 W of loss in the coil and caps. A 50 µs pulse needs about 450 V. Use caps rated **1 kV**.
+Voltage across each cap: 166 V peak per A peak. The two caps side by side share the current, half each.
+A 100 µs hard 90° pulse needs 58.7 µT rotating, 117 µT linear, so 1.24 A peak, about **205 V per cap** and
+0.8 W of loss in the coil and caps. A 50 µs pulse needs about 410 V. Use caps rated **1 kV**.
 
 **2 caps instead of 3:** easier to build (no caps in the tight end clusters, nothing stacked), one fewer pair of solder
 joints, and the same total cap loss (the caps' reactances always add up to ωL). The cost is about a third more
-voltage per cap and along the winding. That adds roughly 1 % to the loss through the PETG and enamel (the
-turn-to-turn fields, the largest part, don't depend on the caps). It also couples a little more electric field into the
-sample and the gradient coils, so the tuning shifts a bit more with the load. Setting `num_breaks = 4` and
-`caps_stacked = true` in `rf_12cm_spec.m` gives the 3-cap version (C1 and C3 stacked in the end clusters, 137 V per A).
+voltage per cap and along the winding. Setting `num_breaks = 4` in `rf_12cm_spec.m` gives a 3-cap version.
 
 ## How B1 is computed
 
 The wire centreline is cut into straight pieces about 1.1 mm long (1° of arc). The field is summed with the
 exact finite-segment Biot-Savart formula (`biot_savart.m`). This is quasi-static, which is valid because the
-wavelength (98 m) is far longer than the 7.4 m of wire and the caps keep the current nearly uniform.
+wavelength (98 m) is far longer than the 7.5 m of wire and the caps keep the current nearly uniform.
 B1 is `√(By² + Bz²)`; Bx is along B0 and does nothing in RF.
 The turn positions are optimised with exact ring fields (elliptic integrals, `loop_field_rz.m`).
 
@@ -147,15 +159,17 @@ Sample loss, coupling to the gradient coils and magnet, and solder joints. All o
 
 | File | What it is |
 |---|---|
-| `wire_path.csv` | Wire centreline, one row per point from the port around the coil (`part`: lead / ring / jog), then the return (`return`), with depth below the OD |
+| `wire_path.csv` | Wire centreline, one row per point from the port around the coil (`part`: lead / ring / jog), then the return (`return`, from the end of the last ring round the U turn and up to the port), with depth below the OD |
 | `turns.csv` | Ring z positions |
 | `caps.csv` | Positions and values of C1 and C2 |
 | `design_summary.txt` | Everything above, as numbers |
 | `figures/unrolled.png`, `figures/B1_maps.png` | Unrolled former; B1 deviation maps in the x-z and y-z planes |
-| `sweep.txt`, `candidates.txt` | Turn-count/length sweep (ring model), real-path candidates |
+| `candidates.txt` | Windable candidates: turn count and length, real paths |
+| `sweep.txt` | Older turn-count/length sweep at the 2.53 pitch (ring model) |
 | `rf_solenoid_N18.mat` | Full result: path, return, caps, field, L, R |
 
-Code: `Examples/rf_solenoid_sweep.m`, `rf_solenoid_candidates.m`, `export_rf_solenoid.m`. Sub-functions:
+Code: `Examples/export_rf_solenoid.m` (optimises the turns and builds the windable path). Sub-functions:
 `rf_12cm_spec.m` (all inputs: wire, cap count and stacking, cap Q, return type), `optimize_solenoid_turns.m` (fmincon minimax over the
-sphere, exact ring fields from `loop_field_rz.m`), `build_rf_solenoid_path.m`, `evaluate_rf_solenoid.m`.
+sphere, exact ring fields from `loop_field_rz.m`), `build_rf_windable_path.m` (the hand-windable path; the older
+`build_rf_solenoid_path.m` has sharp lead corners and 2.53 pitch), `evaluate_rf_solenoid.m`.
 The litz version (1000 × 48 AWG, foil return) is in commit e2b7881.
