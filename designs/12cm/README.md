@@ -43,8 +43,8 @@ wire in a slot. The formers need grooves 2 × wire wide (mri_cad: `groove_clear`
 
 The CoilGen layouts they replaced cannot be wound by hand: Z 38 turns, 1.94 mT/m/A, 0.24 Ω, 153 µH;
 Y 28 turns, 3.06 mT/m/A, 0.24 Ω, 153 µH, 6.19 mT/m per √W; X 30 turns, 3.25 mT/m/A, 0.31 Ω, 237 µH,
-5.86 mT/m per √W. The wider pitch costs every axis about 22 % of gradient per √W and roughly halves the
-gradient per amp (X and Y; Z 40 %).
+5.86 mT/m per √W. The wider pitch costs every axis about 22 % of gradient per √W and about 40 % of gradient
+per amp.
 
 Maximum nonlinearity of the real wire, `max|Bz − G·r − c| / (G·R)` over a sphere of radius R, in %:
 
