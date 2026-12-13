@@ -12,33 +12,52 @@ frame. All lengths in mm, copper at 20 °C unless noted.
 | Coil | Former ID / OD | Wire-centre dia. | Length | Turns | Wire | mT/m/A | R20 | R80 | L | mT/m per √W |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Z (bore, inner), windable | 132 / 140 | 138.3 | 330 | 11 per lobe | 17.7 m | 1.18 | 0.147 Ω | 0.181 Ω | 54 µH | 3.07 |
-| Y (middle) | 142 / 150 | 148.3 | 324 | 28 | 29.5 m | 3.06 | 0.24 Ω | 0.30 Ω | 153 µH | 6.19 |
-| X (B0, outer) | 152 / 160 | 158.3 | 318 | 30 | 37.1 m | 3.25 | 0.31 Ω | 0.38 Ω | 237 µH | 5.86 |
+| Y (middle), windable | 142 / 150 | 148.3 | 324 | 8 per lobe | 18.2 m | 1.88 | 0.151 Ω | 0.187 Ω | 58 µH | 4.83 |
+| X (B0, outer), windable | 152 / 160 | 158.3 | 318 | 14 / 2 per large / small lobe | 20.2 m | 1.88 | 0.167 Ω | 0.207 Ω | 78 µH | 4.60 |
 
 Wire: 14 AWG heavy build, 1.628 mm bare and at most 1.732 mm over the enamel (NEMA MW1000).
-Neighbouring wires are at least 0.8 mm apart, a 2.53 mm pitch at the densest place.
-Turns are CoilGen contour levels; wire lengths exclude the leads from the terminals to the amplifier.
-For example, 10 mT/m takes (10/3.07)² = 10.6 W and 8.5 A on Z.
+Grooves are 3.46 mm wide (twice the wire) with 1 mm of plastic between them, a 4.46 mm pitch.
+Wire lengths exclude the leads from the terminals to the amplifier.
+For example, 10 mT/m takes (10/3.07)² = 10.6 W and 8.5 A on Z, (10/4.83)² = 4.3 W and 5.3 A on Y,
+(10/4.60)² = 4.7 W and 5.3 A on X.
 
-**Z is the hand-windable layout** (`Examples/halbach_12cm_windable_z.py`, `windable_z_summary.txt`,
-`figures/Z_windable_unrolled.png`), not a CoilGen contour layout: grooves 3.46 mm wide (twice the
+**All three coils are hand-windable layouts**, not CoilGen contour layouts: grooves 3.46 mm wide (twice the
 wire, which has kinks) with 1 mm walls (4.46 mm pitch), every bend at least 7.9 mm radius (0.3 in is the
-tightest that winds), four spirals wound from their centres out, and no wire ever passes under wire
+tightest that winds), each lobe a spiral wound from its centre out, and no wire ever passes under wire
 already wound (it is glued in segments as it goes). Where two wires stack, the one wound first is in a
-slot (centre 2.25 mm deep). Its CSV has the same columns as the others; `crossing` = 1 marks wire in a
-slot. The former needs grooves 2 × wire wide (mri_cad: `groove_clear`) for it. The CoilGen Z it replaced
-(38 turns, 1.94 mT/m/A, 0.24 Ω, 153 µH) cannot be wound by hand.
+slot (centre 2.25 mm deep); never more than two. The CSVs keep the CoilGen columns; `crossing` = 1 marks
+wire in a slot. The formers need grooves 2 × wire wide (mri_cad: `groove_clear`).
+
+- **Z** (`Examples/halbach_12cm_windable_z.py`, `windable_z_summary.txt`, `figures/Z_windable_unrolled.png`):
+  four lobes, two at each end, joined along a bus at θ = 90° with the return stacked over it.
+- **Y and X** (`Examples/halbach_12cm_windable_xy.py`, `windable_{y,x}_summary.txt`,
+  `figures/{Y,X}_windable_unrolled.png`): four lobes round the former, each running the whole length,
+  alternately clockwise and anticlockwise. Y (Bx = G·y) is a pure cos 2θ pattern, lobes centred at 45° + k·90°.
+  X (Bx = G·x) uses the least-power mix of x² − y² and x² − z², which adds an m = 0 part: two large lobes
+  (θ = 0°, 180°, 14 turns) and two small ones (θ = ±90°, 2 turns). A bus runs round the +z end, 2.5 mm from it,
+  anticlockwise seen from +z; the wire leaves it for each lobe in turn along a straight lead in a slot under that
+  lobe's turns, winds the lobe from the centre out (every lane change along the lead), and steps back onto it.
+  The two terminals are on the bus, 4.5 mm apart (Y at θ 92°, X at θ 61°). Nothing stacks on the bus, so the
+  coil makes one net turn round the former there; its field is in every number here (it puts 0.25 % of dBx/dx
+  into Y).
+
+The CoilGen layouts they replaced cannot be wound by hand: Z 38 turns, 1.94 mT/m/A, 0.24 Ω, 153 µH;
+Y 28 turns, 3.06 mT/m/A, 0.24 Ω, 153 µH, 6.19 mT/m per √W; X 30 turns, 3.25 mT/m/A, 0.31 Ω, 237 µH,
+5.86 mT/m per √W. The wider pitch costs every axis about 22 % of gradient per √W and roughly halves the
+gradient per amp (X and Y; Z 40 %).
 
 Maximum nonlinearity of the real wire, `max|Bz − G·r − c| / (G·R)` over a sphere of radius R, in %:
 
 | Sphere diameter | 60 | 80 | 100 | 110 | 120 mm |
 |---|---|---|---|---|---|
 | Z | 0.47 | 0.92 | 2.37 | 4.22 | 8.21 |
-| Y | 0.07 | 0.19 | 0.46 | 0.69 | 1.01 |
-| X | 0.06 | 0.11 | 0.23 | 0.35 | 0.59 |
+| Y | 0.34 | 0.61 | 1.21 | 1.81 | 2.98 |
+| X | 0.31 | 0.60 | 1.12 | 1.49 | 1.98 |
 
-Z (windable) is `max|Bx − G·z| / (G·R)` with G from the central 40 mm; after a full linear fit it is
-0.32 / 2.22 / 8.06 % at 60 / 100 / 120 mm. Fewer, wider-spaced turns cost linearity at the edge.
+Each is `max|Bx − c − G·u| / (G·R)` (u = z, y, x) with G from the central 40 mm; Z after a full linear fit is
+0.32 / 2.22 / 8.06 % at 60 / 100 / 120 mm. Fewer, wider-spaced turns cost linearity at the edge (the CoilGen
+Y and X had 1.01 and 0.59 % at 120 mm). X uses power weight 0.03 rather than 0.1: 2.0 instead of 3.4 % at
+120 mm for 2 % less gradient per amp.
 
 The worst error is at the very edge of the sphere. There it is only 9 mm from the wire, and one
 turn's own field is a large part of the gradient field. At 10 mT/m, the old Z's worst edge error
@@ -51,8 +70,8 @@ from these wire paths.
 | File | What it is |
 |---|---|
 | `wire_paths/{Z,Y,X}_wire_path.csv` | **Wire centreline for CAD**, magnet frame, mm (see below) |
-| `windable_z_summary.txt`, `figures/Z_windable_unrolled.png` | The windable Z: checks (bends, spacing, crossing order), R, L, efficiency, nonlinearity; the unrolled layout |
-| `design_summary.txt` | Per coil: former, groove and slot depths, crossings, terminals, z extent, R, L, efficiency (its Z section, `results/Z_coil.mat` and `figures/Z_*` other than `Z_windable_unrolled.png` are the CoilGen Z that was replaced) |
+| `windable_{z,y,x}_summary.txt`, `figures/{Z,Y,X}_windable_unrolled.png` | The windable coils: checks (bends, spacing, crossing order, stacking), R, L, efficiency, nonlinearity; the unrolled layouts |
+| `design_summary.txt` | The CoilGen designs that were replaced, per coil: former, groove and slot depths, crossings, terminals, z extent, R, L, efficiency. So are `results/*_coil.mat` and every figure other than `*_windable_unrolled.png` |
 | `results/{Z,Y,X}_coil.mat` | Full result (`res`): CoilGen layout, wire path in the CoilGen frame, field check, spacing, R, L, AC resistance |
 | `figures/*_unrolled.png` | Each former unrolled at true scale, crossings (leads) in black, terminals in yellow, with a 1:1 zoom of the densest 50×30 mm (wire drawn at its real diameter) |
 | `figures/nested_coils.png` | The three coils nested, with the 120 mm sphere |
@@ -75,7 +94,10 @@ One row per point along the wire, in order. The first and last rows are the two 
 | `crossing` | 1 on a lead: wire that passes **under** other turns |
 | `lifted_mm` | How far a turn is raised above its normal position where it passes over a lead (0–0.4, ramping over 3 mm) |
 
-### Crossings
+### Crossings (CoilGen layouts, replaced)
+
+The rest of this section, Terminals and How the design was chosen describe the CoilGen layouts that the
+windable ones replaced; the windable coils' stacking and terminals are in their summaries.
 
 A gradient lobe needs all its turns to circulate the same way, so its inner end is enclosed by its
 own turns. With one layer of wire, that end has to pass under the turns to get out: every lobe needs
@@ -96,7 +118,7 @@ They are built so that both wires stay within the 4 mm walls (`stack_crossings.m
 
 Field, resistance and inductance were evaluated again after this step (the table above is final).
 
-### Terminals
+### Terminals (CoilGen layouts, replaced)
 
 **All terminals are on the outermost turn at the +z end of the coil** (Z at θ ≈ 0°, Y at θ ≈ 45°,
 X at θ ≈ 185°), 3–7 mm in from the former end. The leads leave axially without crossing any

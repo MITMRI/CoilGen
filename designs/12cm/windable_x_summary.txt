@@ -1,0 +1,23 @@
+Windable X gradient coil (Examples/halbach_12cm_windable_xy.py), Bx = G x; replaces the CoilGen contour layout
+Magnet frame: x = B0, z = bore. mm, copper at 20 C unless noted.
+
+former: inner radius 76, outer radius 80, length 318
+wire: 14 AWG heavy build, 1.732 over the enamel, 1.628 bare; centre radius 79.13 (flush)
+grooves 3.46 wide (2 x wire), 1.0 plastic between them: wire centres >= 4.46 apart
+bend radius of the centreline >= 8.0 on the surface; smallest 3D bend radius over 4 mm of wire 8.8 (0.3 in = 7.62)
+stream function psi = f0(z) + f2(z) cos 2 phi, cosine series of 16 terms on |z| <= 154.3, power weight 0.03
+turns: 14 per clockwise lobe (B, D), 2 per anticlockwise lobe (A, C), each a spiral wound from its centre out
+bus at the +z end, z = 156.5, running +theta (anticlockwise seen from +z): T1 -> A -> B -> C -> D -> T2, each lobe off and back onto it
+wire extent along z: -151.2 to 156.5
+terminals (on the bus): start (37.9, 69.5, 156.5), end (41.8, 67.2, 156.5), 4.5 apart, at theta 61.4
+stacking: where two wires come within 2.4 of each other, the one wound first lies in a slot
+  (centre 2.25 below the surface, slot 3.12 deep) and the later one goes over it 0.4 proud; depth changes ramp over 20 mm
+  (the leads under their lobes' turns; a slot that stops and starts within 40 mm is kept down between); points both under and over (three high): 0
+wire length 20.21 m (+ leads to the amplifier)
+efficiency 1.882 mT/m/A, 4.60 mT/m per sqrt(W); other gradients of Bx: dBx/dy -0.01 %, dBx/dz -0.00 %
+R 0.167 ohm at 20 C, 0.207 ohm at 80 C, L 78 uH
+closest approach of wire parts side by side: 2.60 centre to centre (>= 2.4); 24 mm of wire is closer than a groove width to a neighbour (shares a widened groove)
+wire on wire in 3D 1.79 (>= 1.732 wanted)
+crossings in the wrong order (wire under wire already wound): 0
+max nonlinearity max|Bx - c - G x| / (G R) on spheres of diameter 60 80 100 110 120 mm, %:
+   0.31   0.60   1.12   1.49   1.98
